@@ -87,13 +87,16 @@ export function groupCuesIntoPhrases(
   cues: CaptionCue[],
   options?: {maxWords?: number; maxGapMs?: number; maxDurationMs?: number},
 ): CaptionCue[] {
-  const maxWords = options?.maxWords ?? 10;
+  const maxWords = options?.maxWords ?? 9;
   const maxGapMs = options?.maxGapMs ?? 650;
-  const maxDurationMs = options?.maxDurationMs ?? 3800;
+  const maxDurationMs = options?.maxDurationMs ?? 3600;
 
   if (cues.length === 0) {
     return [];
   }
+
+  const endsSentenceRegex = /[.!?…:"]$/;
+  const softBreakRegex = /[,—]$/;
 
   const phrases: CaptionCue[] = [];
   let buffer: CaptionCue[] = [cues[0]];
@@ -115,19 +118,51 @@ export function groupCuesIntoPhrases(
     const wordCount = buffer.map((c) => c.text).join(' ').split(/\s+/).length;
     const gap = curr.startMs - prev.endMs;
     const duration = curr.endMs - buffer[0].startMs;
-    const endsSentence = /[.!?…]$/.test(prev.text);
+    const endsSentence = endsSentenceRegex.test(prev.text);
+    const isCommaBreak = softBreakRegex.test(prev.text) && wordCount >= 7;
 
-    if (
-      endsSentence ||
-      gap > maxGapMs ||
-      wordCount >= maxWords ||
-      duration > maxDurationMs
-    ) {
+    let shouldFlush = false;
+    if (endsSentence || gap > maxGapMs) {
+      shouldFlush = true;
+    } else if (isCommaBreak) {
+      shouldFlush = true;
+    } else if (wordCount >= maxWords || duration > maxDurationMs) {
+      // Look ahead up to 3 cues so 1-3 word sentence tails stay attached instead of becoming orphan boxes.
+      let nearSentenceEnd = false;
+      if (wordCount < maxWords + 3) {
+        for (let k = 0; k < 3 && i + k < cues.length; k++) {
+          const look = cues[i + k];
+          const nextLook = cues[i + k + 1];
+          if (
+            endsSentenceRegex.test(look.text) ||
+            (nextLook && nextLook.startMs - look.endMs > maxGapMs)
+          ) {
+            nearSentenceEnd = true;
+            break;
+          }
+        }
+      }
+      if (!nearSentenceEnd) {
+        shouldFlush = true;
+      }
+    }
+
+    if (shouldFlush) {
       flush();
     }
     buffer.push(curr);
   }
   flush();
+
+  // Hold each phrase slightly across brief breath pauses so captions don't blink off.
+  for (let i = 0; i < phrases.length; i++) {
+    const phrase = phrases[i];
+    const nextPhrase = phrases[i + 1];
+    const targetEnd = phrase.endMs + 280;
+    phrase.endMs = nextPhrase
+      ? Math.min(targetEnd, Math.max(phrase.endMs, nextPhrase.startMs - 40))
+      : targetEnd;
+  }
 
   return phrases;
 }

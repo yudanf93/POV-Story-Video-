@@ -110,7 +110,7 @@ const CaptionBox: React.FC<CaptionBoxProps> = ({
                     textShadow: isActive
                       ? `0 0 18px ${highlightColor}55, 0 2px 10px rgba(0,0,0,0.95)`
                       : '0 2px 10px rgba(0,0,0,0.9)',
-                    marginRight: idx === words.length - 1 ? 0 : 9,
+                    marginRight: idx === words.length - 1 ? 0 : 11,
                     display: 'inline-block',
                     transform: isActive ? 'scale(1.06)' : 'scale(1)',
                   }}

@@ -1,36 +1,43 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Easing,
   Img,
   OffthreadVideo,
   interpolate,
   staticFile,
   useCurrentFrame,
-  useVideoConfig,
 } from 'remotion';
-import type {CameraMotion, SceneFraming} from '../types';
+import type {CameraMotion, SceneFraming, SceneTransition} from '../types';
 
 interface CinematicSceneProps {
   image?: string;
   video?: string;
   camera?: CameraMotion;
   framing?: SceneFraming;
+  /** Total frame scene ini (sudah termasuk overlap ke shot berikutnya) */
   durationInFrames: number;
+  /** Panjang transisi masuk (frame). Shot sebelumnya tetap tampil di bawahnya. */
+  transitionFrames?: number;
+  transition?: SceneTransition;
+  /** Shot pertama fade-in dari hitam, bukan crossfade */
+  isFirst?: boolean;
   fallbackGradient?: [string, string];
 }
 
+// Titik fokus dijaga di atas agar kepala karakter tidak terpotong saat zoom.
 const FRAMING_ORIGIN: Record<SceneFraming, string> = {
-  wide: 'center center',
-  closeup: '42% 36%',
-  left: '28% 45%',
-  right: '72% 45%',
+  wide: '50% 22%',
+  closeup: '44% 14%',
+  left: '28% 18%',
+  right: '72% 18%',
 };
 
 const FRAMING_SCALE_BOOST: Record<SceneFraming, number> = {
   wide: 1.0,
-  closeup: 1.24,
-  left: 1.16,
-  right: 1.16,
+  closeup: 1.11,
+  left: 1.06,
+  right: 1.06,
 };
 
 export const CinematicScene: React.FC<CinematicSceneProps> = ({
@@ -39,10 +46,12 @@ export const CinematicScene: React.FC<CinematicSceneProps> = ({
   camera = 'zoom-in',
   framing = 'wide',
   durationInFrames,
+  transitionFrames = 14,
+  transition = 'fade',
+  isFirst = false,
   fallbackGradient = ['#141821', '#2c2219'],
 }) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
 
   const progress = Math.min(1, Math.max(0, frame / Math.max(1, durationInFrames)));
   const boost = FRAMING_SCALE_BOOST[framing];
@@ -50,39 +59,66 @@ export const CinematicScene: React.FC<CinematicSceneProps> = ({
 
   let scale = 1.05 * boost;
   let translateX = 0;
+  let translateY = 0;
 
   switch (camera) {
     case 'zoom-in':
-      scale = interpolate(progress, [0, 1], [1.02, 1.11]) * boost;
+      scale = interpolate(progress, [0, 1], [1.02, 1.09]) * boost;
+      translateY = interpolate(progress, [0, 1], [6, 0]);
       break;
     case 'zoom-out':
-      scale = interpolate(progress, [0, 1], [1.13, 1.03]) * boost;
+      scale = interpolate(progress, [0, 1], [1.11, 1.03]) * boost;
+      translateY = interpolate(progress, [0, 1], [0, 6]);
       break;
     case 'pan-left':
-      scale = 1.1 * boost;
-      translateX = interpolate(progress, [0, 1], [32, -32]);
+      scale = 1.08 * boost;
+      translateX = interpolate(progress, [0, 1], [28, -28]);
+      translateY = 2;
       break;
     case 'pan-right':
-      scale = 1.1 * boost;
-      translateX = interpolate(progress, [0, 1], [-32, 32]);
+      scale = 1.08 * boost;
+      translateX = interpolate(progress, [0, 1], [-28, 28]);
+      translateY = 2;
       break;
   }
 
-  // Soft fade in/out for smooth transitions between 10s shots
-  const fadeFrames = Math.min(Math.round(fps * 0.35), Math.floor(durationInFrames / 5));
-  const opacity = interpolate(
-    frame,
-    [0, fadeFrames, durationInFrames - fadeFrames, durationInFrames],
-    [0, 1, 1, 0],
-    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
-  );
+  // Transisi masuk: shot ini tampil di atas shot sebelumnya (crossfade / slide / zoom / wipe).
+  const enterFrames = isFirst ? Math.max(transitionFrames, 18) : transitionFrames;
+  const t = Math.min(1, Math.max(0, frame / Math.max(1, enterFrames)));
+  const eased = Easing.out(Easing.cubic)(t);
+
+  let wrapperStyle: React.CSSProperties = {opacity: eased};
+  if (!isFirst) {
+    switch (transition) {
+      case 'slide':
+        wrapperStyle = {
+          opacity: Math.min(1, eased * 1.5),
+          transform: `translateX(${(1 - eased) * 90}px)`,
+        };
+        break;
+      case 'zoom':
+        wrapperStyle = {
+          opacity: Math.min(1, eased * 1.4),
+          transform: `scale(${1 + (1 - eased) * 0.07})`,
+        };
+        break;
+      case 'wipe':
+        wrapperStyle = {
+          opacity: 1,
+          clipPath: `inset(0 ${(1 - eased) * 100}% 0 0)`,
+        };
+        break;
+      default:
+        wrapperStyle = {opacity: eased};
+    }
+  }
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#090b10', opacity}}>
+    <AbsoluteFill style={{backgroundColor: '#090b10', ...wrapperStyle}}>
       <AbsoluteFill
         style={{
           overflow: 'hidden',
-          transform: `scale(${scale}) translateX(${translateX}px)`,
+          transform: `scale(${scale}) translate(${translateX}px, ${translateY}px)`,
           transformOrigin: origin,
         }}
       >
