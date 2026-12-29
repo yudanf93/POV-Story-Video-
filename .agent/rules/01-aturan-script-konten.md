@@ -15,4 +15,11 @@
 
 ## Penanda untuk Pipeline
 - Tandai pergantian babak dengan `## [BABAK]` agar mudah dipetakan ke `storyboard.json`.
-- Jika ada angka penting, catat nominal pastinya supaya dapat dijadikan `financeCard` di layar.
+- Jika ada angka atau poin penting, catat nominal/fakta pastinya supaya dapat dijadikan `financeCard`, `comparisonChart`, atau `callout` di layar.
+
+## Integrasi Curiosity Gap (Wajib untuk Explainer & Listicle)
+Mengacu pada [06-aturan-riset-topik-curiosity-gap.md](./06-aturan-riset-topik-curiosity-gap.md):
+1. **Hook Paradoks / Curiosity Gap**: buka dengan kontras kuat atau pertanyaan spesifik yang bikin penasaran.
+2. **Penjelasan Berlapis (3–5 Lapis)**: pecah jawaban/rekomendasi menjadi poin-poin bertahap yang jelas & mudah dicerna.
+3. **Analogi & Kontras Nyata**: bantu penonton membayangkan pilihan/konsekuensi lewat contoh keseharian.
+4. **Ringkasan 3 Langkah Praktis**: tutup dengan 3 poin kunci untuk `EndCard` penutup + 1 pertanyaan refleksi ringan.
