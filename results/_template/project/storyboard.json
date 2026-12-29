@@ -1,0 +1,27 @@
+{
+  "id": "000_template",
+  "title": "Judul Video POV",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "voiceover": "episodes/000_template/voiceover.mp3",
+  "bgm": "episodes/000_template/bgm.mp3",
+  "bgmVolume": 0.14,
+  "scenes": [
+    {
+      "id": "scene-01",
+      "durationSec": 8,
+      "image": "episodes/000_template/images/scene-01.png",
+      "imagePrompt": "Cinematic semi-realistic illustration, 16:9, Indonesian family living room at dusk, warm dramatic lighting, subtle film grain, moody shadows, clean composition, no text",
+      "camera": "zoom-in",
+      "chapter": "Hook · Pembuka",
+      "narration": "Kalimat narasi pertama untuk voiceover dan subtitle.",
+      "financeCard": {
+        "label": "Modal Awal",
+        "value": "Rp 1.000.000.000",
+        "detail": "Keterangan singkat angka",
+        "accent": "gold"
+      }
+    }
+  ]
+}

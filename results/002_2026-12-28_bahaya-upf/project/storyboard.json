@@ -1,0 +1,198 @@
+{
+  "id": "002_2026-12-28_bahaya-upf",
+  "title": "Kenapa Badan Cepat Lelah? Mengenal Ultra-Processed Food (UPF)",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "voiceover": "episodes/002_2026-12-28_bahaya-upf/voiceover.mp3",
+  "srt": "episodes/002_2026-12-28_bahaya-upf/subtitles.srt",
+  "captionStyle": "highlight",
+  "bgmVolume": 0.12,
+  "scenes": [
+    {
+      "id": "scene-01",
+      "durationSec": 18,
+      "camera": "zoom-in",
+      "chapter": "Hook · Rutinitas Sehari-hari",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-01.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), calm friendly face, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), black cargo jogger pants (#1F2328), black wristwatch on left wrist, walking briskly in a modern Indonesian minimarket morning aisle holding packaged sweet bread and bottled iced coffee, positioned slightly left, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, warm morning cinematic rim lighting, 16:9 widescreen, calm bottom space for subtitles, no text, no watermark",
+      "narration": "Pagi hari waktu terasa mepet, kamu ambil roti kemasan manis dan kopi susu botolan. Siang mi instan, sore keripik, malam minuman manis dingin."
+    },
+    {
+      "id": "scene-02",
+      "durationSec": 14,
+      "camera": "pan-right",
+      "chapter": "Hook · Rutinitas Sehari-hari",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-02.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), slightly tired thoughtful expression, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), sitting at a tidy Indonesian office desk in the afternoon beside an empty snack wrapper and laptop, warm desk lamp glow and blue window light, positioned left of center, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, warm cinematic rim lighting, 16:9 widescreen, no text, no watermark",
+      "narration": "Semuanya terasa biasa, enak, dan praktis. Tapi kenapa setelah makan, badan justru cepat lapar lagi dan gampang mengantuk?"
+    },
+    {
+      "id": "scene-03",
+      "durationSec": 16,
+      "camera": "zoom-out",
+      "chapter": "Babak 1 · Apa Itu UPF?",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-03.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), talking and explaining with gentle hand gesture, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), black cargo jogger pants (#1F2328), black wristwatch on left wrist, standing in a clean bright modern studio kitchen comparing fresh washed vegetables on the left with colorful generic unbranded snack packages on the right, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, warm cinematic rim lighting, 16:9 widescreen, no text, no watermark",
+      "narration": "Tidak semua makanan olahan itu buruk. Yang perlu kita kenal lebih dekat adalah Ultra-Processed Food, atau UPF.",
+      "financeCard": {
+        "label": "Istilah Kunci",
+        "value": "UPF",
+        "detail": "Ultra-Processed Food: pangan formulasi industri bertahap banyak",
+        "accent": "gold"
+      }
+    },
+    {
+      "id": "scene-04",
+      "durationSec": 16,
+      "camera": "pan-left",
+      "chapter": "Babak 1 · Apa Itu UPF?",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-04.png",
+      "imagePrompt": "Close-up cinematic 2D semi-realistic comic illustration of a neat kitchen countertop showing everyday ultra-processed foods without readable logos: instant noodle bowl, sausages, nuggets, potato chips, sweet biscuits, bottled soda, moody warm overhead lighting with clean cel shading, crisp line art, 16:9 widescreen, calm darker bottom area, no text, no watermark",
+      "narration": "UPF biasanya dibuat dengan tambahan perisa, pengemulsi, pewarna, pemanis, atau pengawet agar rasanya kuat dan tahan lama di rak."
+    },
+    {
+      "id": "scene-05",
+      "durationSec": 14,
+      "camera": "zoom-in",
+      "chapter": "Babak 1 · Apa Itu UPF?",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-05.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), thoughtful expression looking at the back of a generic food package in his hand, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), black wristwatch on left wrist, grocery store warm lighting with subtle rim light, positioned left, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, 16:9 widescreen, no text, no watermark",
+      "narration": "Ciri paling sederhana: saat kamu balik kemasannya, daftar komposisinya panjang dan berisi bahan yang jarang ada di dapur rumah."
+    },
+    {
+      "id": "scene-06",
+      "durationSec": 18,
+      "camera": "pan-right",
+      "chapter": "Babak 2 · Dampak Jangka Pendek",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-06.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), serious focused expression, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), leaning slightly on a desk looking drowsy at 3 PM, afternoon sunlight streaming through blinds, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, warm amber rim lighting, positioned left, 16:9 widescreen, no text, no watermark",
+      "narration": "Dalam jangka pendek, tubuh sering memberi sinyal halus: gula darah naik-turun cepat sehingga energi stabil sebentar lalu tiba-tiba mengantuk.",
+      "financeCard": {
+        "label": "Sinyal Jangka Pendek",
+        "value": "Cepat Lapar & Ngantuk",
+        "detail": "Akibat lonjakan lalu penurunan cepat gula darah",
+        "accent": "sky"
+      }
+    },
+    {
+      "id": "scene-07",
+      "durationSec": 16,
+      "camera": "zoom-out",
+      "chapter": "Babak 2 · Dampak Jangka Pendek",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-07.png",
+      "imagePrompt": "Clean 2D semi-realistic comic illustration of a cozy Indonesian dining table from a slight top-angle, showing a glass of water, a plate of savory snacks, and a soft clock shadow suggesting fast eating, warm muted evening lighting, crisp line art, cel shading, 16:9 widescreen, no text, no watermark",
+      "narration": "Tekstur lembut dan rasa gurih kuat membuat porsi mudah kebablasan. Garam tinggi memicu rasa haus dan begah, sementara kurang serat mengganggu pencernaan."
+    },
+    {
+      "id": "scene-08",
+      "durationSec": 15,
+      "camera": "zoom-in",
+      "chapter": "Babak 3 · Dampak Jangka Panjang",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-08.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), calm serious expression, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), black cargo jogger pants (#1F2328), black wristwatch on left wrist, standing beside a wall calendar subtly representing months and years passing, dramatic warm-cool contrast rim lighting, positioned left, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, 16:9 widescreen, no text, no watermark",
+      "narration": "Bukan satu bungkus camilan yang jadi masalah utama, melainkan kebiasaan berulang hampir setiap hari selama berbulan-bulan hingga bertahun-tahun."
+    },
+    {
+      "id": "scene-09",
+      "durationSec": 22,
+      "camera": "pan-left",
+      "chapter": "Babak 3 · Dampak Jangka Panjang",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-09.png",
+      "imagePrompt": "Minimal dark blue-charcoal cinematic 2D illustration background with subtle abstract glowing silhouettes representing human metabolism, heart rhythm, and balance, clean subtle atmosphere with plenty of open space on the right for an infographic chart, crisp modern vector comic aesthetic, 16:9 widescreen, no text, no watermark",
+      "narration": "Dalam jangka panjang, pola UPF berlebihan dikaitkan dengan peningkatan risiko obesitas, diabetes tipe 2, hipertensi, hingga penyakit jantung dan gangguan pencernaan.",
+      "comparisonChart": {
+        "title": "Faktor Risiko Akibat UPF Berlebihan (Ilustrasi)",
+        "items": [
+          {"name": "Obesitas (Kalori Padat Berlebih)", "valueLabel": "Tinggi", "percent": 85, "color": "#f87171"},
+          {"name": "Diabetes Tipe 2 (Lonjakan Gula)", "valueLabel": "Tinggi", "percent": 80, "color": "#f5b942"},
+          {"name": "Hipertensi (Garam Tersembunyi)", "valueLabel": "Meningkat", "percent": 74, "color": "#fb923c"},
+          {"name": "Penyakit Jantung & Pembuluh Darah", "valueLabel": "Meningkat", "percent": 70, "color": "#ef4444"}
+        ]
+      }
+    },
+    {
+      "id": "scene-10",
+      "durationSec": 14,
+      "camera": "zoom-in",
+      "chapter": "Babak 3 · Dampak Jangka Panjang",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-10.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), calm reassuring expression, talking gently with open palm gesture, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), modern sunlit Indonesian living room background with soft shadows, positioned left, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, warm rim lighting, 16:9 widescreen, no text, no watermark",
+      "narration": "Ingat, ini soal peningkatan risiko, bukan vonis pasti. Justru karena setiap tubuh berbeda, memahami pola sejak dini sangat membantu."
+    },
+    {
+      "id": "scene-11",
+      "durationSec": 18,
+      "camera": "pan-right",
+      "chapter": "Babak 4 · Mitos Makanan Sehat",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-11.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), thoughtful expression with hand on chin, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), standing behind a kitchen table showing a fresh salad bowl on one side and a tall stack of snack packs and soda on the other side, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, dramatic warm lighting, 16:9 widescreen, no text, no watermark",
+      "narration": "Banyak yang mengira, selama sudah makan sayur dan buah, konsumsi UPF berlebihan tiap hari otomatis jadi aman. Padahal tidak sesederhana itu."
+    },
+    {
+      "id": "scene-12",
+      "durationSec": 18,
+      "camera": "zoom-out",
+      "chapter": "Babak 4 · Mitos Makanan Sehat",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-12.png",
+      "imagePrompt": "Clean 2D semi-realistic comic illustration metaphor showing a modern smartphone plugged into a charger on a wooden desk while glowing abstract app icons swirl overhead representing heavy background load, moody warm-teal cinematic lighting, crisp line art, cel shading, positioned left of center, 16:9 widescreen, no text, no watermark",
+      "narration": "Makanan bergizi bukan tombol hapus. Ibarat mengisi daya baterai sambil terus membiarkan banyak beban berat berjalan bersamaan—pengaturan porsi dan frekuensi tetap penting.",
+      "financeCard": {
+        "label": "Prinsip Penting",
+        "value": "Bukan Tombol Hapus",
+        "detail": "Makan bergizi tidak menghilangkan seluruh risiko UPF berlebihan",
+        "accent": "crimson"
+      }
+    },
+    {
+      "id": "scene-13",
+      "durationSec": 20,
+      "camera": "zoom-in",
+      "chapter": "Babak 5 · Pola Makan Seimbang",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-13.png",
+      "imagePrompt": "Bright inviting 2D semi-realistic comic illustration of a balanced Indonesian meal plate on a warm wooden table: colorful sautéed green vegetables, fresh fruit slices, boiled egg and grilled fish with tempeh, and a modest portion of warm rice, clear glass of water beside it, crisp line art, cel shading, morning sunlight, positioned left, 16:9 widescreen, no text, no watermark",
+      "narration": "Mulailah dari isi piring sederhana: setengah sayur dan buah, seperempat protein seperti telur, ikan, ayam, tahu, atau tempe, dan seperempat karbohidrat utama.",
+      "comparisonChart": {
+        "title": "Panduan Piring Seimbang Sederhana",
+        "items": [
+          {"name": "Sayuran & Buah (Serat & Vitamin)", "valueLabel": "50%", "percent": 50, "color": "#34d399"},
+          {"name": "Protein (Telur, Ikan, Tempe, Tahu)", "valueLabel": "25%", "percent": 25, "color": "#38bdf8"},
+          {"name": "Karbohidrat Utama", "valueLabel": "25%", "percent": 25, "color": "#f5b942"}
+        ]
+      }
+    },
+    {
+      "id": "scene-14",
+      "durationSec": 15,
+      "camera": "pan-left",
+      "chapter": "Babak 5 · Pola Makan Seimbang",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-14.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), warm smiling expression, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), black wristwatch on left wrist, holding a clear reusable bottle of plain water in a sunlit modern room, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, soft golden rim light, positioned left, 16:9 widescreen, no text, no watermark",
+      "narration": "Biasakan air putih sebagai minuman utama harian dan perbanyak serat alami agar kenyang lebih lama serta pencernaan terasa lebih ringan."
+    },
+    {
+      "id": "scene-15",
+      "durationSec": 16,
+      "camera": "zoom-in",
+      "chapter": "Babak 5 · Pola Makan Seimbang",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-15.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), confident encouraging expression raising index finger gently, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), black cargo jogger pants (#1F2328), white sneakers (#E5E7EB), black wristwatch on left wrist, standing in a clean modern warm-lit studio room, positioned left, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, warm cinematic rim lighting, 16:9 widescreen, no text, no watermark",
+      "narration": "Tidak harus nol UPF sama sekali. Sesekali menikmati makanan praktis itu wajar—jadikan selingan, bukan pondasi makan setiap hari.",
+      "financeCard": {
+        "label": "Kunci Utama",
+        "value": "Porsi & Frekuensi",
+        "detail": "Makanan segar sebagai dasar, UPF hanya sebagai selingan",
+        "accent": "emerald"
+      }
+    },
+    {
+      "id": "scene-16",
+      "durationSec": 18,
+      "camera": "zoom-out",
+      "chapter": "Penutup · Langkah Kecil",
+      "image": "episodes/002_2026-12-28_bahaya-upf/images/scene-16.png",
+      "imagePrompt": "30-year-old Indonesian man, warm tan skin (#B97A56), neat short black hair (#1E1E1E), calm warm smiling expression, athletic build, wearing a fitted dark charcoal crew-neck t-shirt (#2C2F33), black cargo jogger pants (#1F2328), black wristwatch on left wrist, standing near a balcony window at golden sunrise overlooking a peaceful Indonesian city morning, clean 2D semi-realistic comic illustration style, crisp line art, cel shading, golden hour rim lighting, 16:9 widescreen, no text, no watermark",
+      "narration": "Menjaga kesehatan bukan soal sempurna atau takut pada makanan. Ini soal pilihan yang lebih seimbang dan konsisten. Perubahan kecil apa yang paling mudah kamu mulai hari ini?"
+    }
+  ]
+}

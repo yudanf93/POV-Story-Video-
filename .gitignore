@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+results/*/output/*.mp4
+results/*/output/*.mov
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
