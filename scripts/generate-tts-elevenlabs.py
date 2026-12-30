@@ -165,8 +165,14 @@ def main() -> None:
     parser.add_argument("--input", required=True, help="Path file naskah (.md atau .txt)")
     parser.add_argument("--output", required=True, help="Path output audio (.mp3)")
     parser.add_argument("--srt", default=None, help="Path output subtitle (.srt)")
-    parser.add_argument("--voice-id", default=os.environ.get("ELEVENLABS_VOICE_ID") or None)
-    parser.add_argument("--voice-query", default="Vik - Expressive Indonesian narrator")
+    parser.add_argument("--voice-id", default=None, help="Voice ID ElevenLabs eksplisit")
+    parser.add_argument("--voice-query", default=None, help="Cari suara berdasarkan nama")
+    parser.add_argument(
+        "--preset",
+        choices=["default", "bian"],
+        default="default",
+        help="Preset voice_settings: 'bian' (neutral, calm, clear)",
+    )
     parser.add_argument(
         "--model-id",
         default=os.environ.get("ELEVENLABS_MODEL_ID") or "eleven_multilingual_v2",
@@ -185,10 +191,17 @@ def main() -> None:
         tier = quota.get("tier", "unknown")
         print(f"Akun ElevenLabs: tier={tier}, terpakai={used}/{limit}, sisa={limit - used}")
 
-    voice_id = args.voice_id
-    voice_name = "(from --voice-id)"
-    if not voice_id:
+    env_voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "").strip() or None
+    if args.voice_id:
+        voice_id = args.voice_id
+        voice_name = "(from --voice-id)"
+    elif args.voice_query:
         voice_id, voice_name = find_voice(api_key, args.voice_query)
+    elif env_voice_id:
+        voice_id = env_voice_id
+        voice_name = "(from .env ELEVENLABS_VOICE_ID)"
+    else:
+        voice_id, voice_name = find_voice(api_key, "Bian - Neutral, Calm and Clear")
     print(f"Voice terpilih: {voice_name} [{voice_id}]")
 
     input_path = Path(args.input)
@@ -198,15 +211,26 @@ def main() -> None:
     if args.check_only:
         return
 
-    payload = {
-        "text": text,
-        "model_id": args.model_id,
-        "voice_settings": {
+    voice_settings = (
+        {
+            "stability": 0.62,
+            "similarity_boost": 0.80,
+            "style": 0.12,
+            "use_speaker_boost": True,
+        }
+        if args.preset == "bian"
+        else {
             "stability": 0.45,
             "similarity_boost": 0.78,
             "style": 0.25,
             "use_speaker_boost": True,
-        },
+        }
+    )
+
+    payload = {
+        "text": text,
+        "model_id": args.model_id,
+        "voice_settings": voice_settings,
     }
 
     output_mp3 = Path(args.output)

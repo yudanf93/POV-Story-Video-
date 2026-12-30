@@ -1,8 +1,13 @@
 """
-Verifikasi sinkronisasi setiap shot di episode002Upf.ts terhadap subtitles.srt,
+Verifikasi sinkronisasi setiap shot di episode*.ts terhadap subtitles.srt,
 serta cek keberadaan seluruh file aset (gambar, video, audio) di folder public/.
+
+Contoh:
+  python scripts/verify-shot-sync.py
+  python scripts/verify-shot-sync.py --ts src/data/episode003Jogja.ts --srt public/episodes/003_2026-12-29_tahun-baru-jogja/subtitles.srt
 """
 
+import argparse
 import pathlib
 import re
 import sys
@@ -25,32 +30,49 @@ def load_srt(path: pathlib.Path) -> list[tuple[float, float, str]]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Verifikasi sinkronisasi shot terhadap SRT")
+    parser.add_argument("--ts", default="src/data/episode002Upf.ts", help="Path file data episode (.ts)")
+    parser.add_argument(
+        "--srt",
+        default="public/episodes/002_2026-12-28_bahaya-upf/subtitles.srt",
+        help="Path file subtitles.srt",
+    )
+    args = parser.parse_args()
+
     root = pathlib.Path(__file__).resolve().parent.parent
-    ts_path = root / "src/data/episode002Upf.ts"
-    srt_path = root / "public/episodes/002_2026-12-28_bahaya-upf/subtitles.srt"
+    ts_path = root / args.ts
+    srt_path = root / args.srt
 
     ts_text = ts_path.read_text(encoding="utf-8")
+    # Abaikan baris komentar agar IMG() / audio yang dikomentari tidak dihitung
+    active_lines = [l for l in ts_text.splitlines() if not l.lstrip().startswith("//")]
+    active_ts = "\n".join(active_lines)
+
     cues = load_srt(srt_path)
+
+    # Detect IMG base path from const IMG = (name: string) => `.../${name}`;
+    img_base_m = re.search(r"const\s+IMG\s*=\s*\([^)]*\)\s*=>\s*`([^`]+)\$\{name\}`", active_ts)
+    img_base = img_base_m.group(1) if img_base_m else "episodes/002_2026-12-28_bahaya-upf/images/"
 
     # Check referenced assets
     missing: list[str] = []
-    img_names = sorted(set(re.findall(r"IMG\('([^']+)'\)", ts_text)))
+    img_names = sorted(set(re.findall(r"IMG\('([^']+)'\)", active_ts)))
     for name in img_names:
-        p = root / "public/episodes/002_2026-12-28_bahaya-upf/images" / name
+        p = root / "public" / img_base / name
         if not p.exists():
             missing.append(str(p))
 
-    for key in ("voiceover", "srt", "bgm", "whoosh", "pop", "chime"):
-        m = re.search(rf"{key}:\s*'([^']+)'", ts_text)
+    for key in ("voiceover", "srt", "bgm", "whoosh", "pop", "chime", "click", "firework"):
+        m = re.search(rf"\b{key}:\s*'([^']+)'", active_ts)
         if m:
             p = root / "public" / m.group(1)
             if not p.exists():
                 missing.append(str(p))
 
     # Parse shots
-    blocks = re.split(r"\{\s*\n\s*id:\s*'", ts_text)[1:]
+    blocks = re.split(r"\{\s*\n\s*id:\s*'", active_ts)[1:]
     t = 0.0
-    print(f"=== Verifikasi Sinkronisasi Episode002UPF ({len(cues)} cue SRT) ===\n")
+    print(f"=== Verifikasi Sinkronisasi {ts_path.name} ({len(cues)} cue SRT) ===\n")
     shot_count = 0
     for b in blocks:
         sid = b.split("'", 1)[0]
@@ -62,22 +84,26 @@ def main() -> int:
         dur = float(dur_m.group(1))
         shot_count += 1
 
-        tag = ""
+        tags = []
         if "endCard:" in b:
-            tag = "[ENDCARD]"
+            tags.append("[ENDCARD]")
         elif "comparisonChart:" in b:
             m = re.search(r"title:\s*'([^']+)'", b)
-            tag = f"[CHART: {m.group(1) if m else ''}]"
+            tags.append(f"[CHART: {m.group(1) if m else ''}]")
         elif "financeCard:" in b:
             m = re.search(r"value:\s*'([^']+)'", b)
-            tag = f"[CARD: {m.group(1) if m else ''}]"
+            tags.append(f"[CARD: {m.group(1) if m else ''}]")
         elif "callout:" in b:
             m = re.search(r"callout:\s*\{\s*text:\s*'([^']+)'", b)
-            tag = f"[CALLOUT: {m.group(1) if m else ''}]"
+            tags.append(f"[CALLOUT: {m.group(1) if m else ''}]")
+        if "subscribeCta: true" in b:
+            tags.append("[CTA]")
+        if "fireworks: true" in b:
+            tags.append("[FW]")
 
         spoken = " ".join(w for s, _, w in cues if t - 0.15 <= s < t + min(dur, 6.0))
         mm, ss = int(t // 60), t % 60
-        print(f"{sid}  {mm}:{ss:04.1f} ({dur:4.1f}s)  {tag}")
+        print(f"{sid}  {mm}:{ss:04.1f} ({dur:4.1f}s)  {' '.join(tags)}")
         if spoken:
             print(f"         SPOKEN: {spoken[:95]}")
         elif "endCard:" in b:

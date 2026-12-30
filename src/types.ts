@@ -61,6 +61,10 @@ export interface StoryScene {
   comparisonChart?: ComparisonChartData;
   /** Kartu ringkasan penutup (tanpa narasi) */
   endCard?: EndCardData;
+  /** Tampilkan bar animasi Like, Komen, Subscribe, Lonceng */
+  subscribeCta?: boolean;
+  /** Tampilkan animasi kembang api di langit atas */
+  fireworks?: boolean;
   /** Warna nuansa fallback jika file gambar belum tersedia */
   fallbackGradient?: [string, string];
 }
@@ -74,6 +78,10 @@ export interface SfxConfig {
   pop?: string;
   /** Path relatif di dalam public/, diputar saat kartu solusi (emerald) muncul */
   chime?: string;
+  /** Path relatif di dalam public/, diputar saat tombol CTA diklik */
+  click?: string;
+  /** Path relatif di dalam public/, diputar saat animasi kembang api */
+  firework?: string;
   /** Volume dasar efek suara (default: 0.25) */
   volume?: number;
 }
@@ -97,3 +105,113 @@ export interface EpisodeData {
   sfx?: SfxConfig;
   scenes: StoryScene[];
 }
+
+/* =====================================================================
+ * Shorts Opsi 1 — Cutout Puppet / PNG-Tuber Mas Budi (1080x1920, 9:16)
+ * ===================================================================== */
+
+export type MasBudiPose =
+  | 'neutral'
+  | 'explain'
+  | 'shocked'
+  | 'thinking'
+  | 'pointing'
+  | 'happy';
+
+export type ShortBackdropTheme =
+  | 'sky-day'
+  | 'space-sun'
+  | 'studio-blue'
+  | 'alert-red'
+  | 'night-moon'
+  | 'nye-night'
+  | 'highway-city'
+  | 'warm-sunset';
+
+export type ShortPropType =
+  | 'sun-earth'
+  | 'thermometer'
+  | 'meteor'
+  | 'venus-star'
+  | 'warning-badge'
+  | 'check-badge'
+  | 'vs-card'
+  | 'stat-big'
+  | 'myth-bust'
+  | 'fireworks-burst'
+  | 'spot-card'
+  | 'cta-card'
+  | 'none';
+
+export type ShortEffectType =
+  | 'sparkles'
+  | 'shock-lines'
+  | 'heat-waves'
+  | 'stars'
+  | 'fireworks'
+  | 'none';
+
+export type ShortCameraMove =
+  | 'punch-in'
+  | 'zoom-in'
+  | 'zoom-out'
+  | 'shake'
+  | 'pan-up'
+  | 'static';
+
+export type ShortSfxCue = 'whoosh' | 'pop' | 'chime' | 'click' | 'firework' | 'none';
+
+export type ShortLandmarkIcon =
+  | 'tugu-jogja'
+  | 'malioboro'
+  | 'merapi'
+  | 'bundaran-hi'
+  | 'monas'
+  | 'ancol'
+  | 'kota-tua';
+
+export interface ShortBeat {
+  id: string;
+  durationSec: number;
+  narration: string;
+  pose: MasBudiPose;
+  characterPosition?: 'center' | 'left' | 'right';
+  characterScale?: number;
+  backdrop: ShortBackdropTheme;
+  prop?: ShortPropType;
+  headline?: string;
+  sublabel?: string;
+  /** Optional rank badge & zone tag for spot-card prop */
+  spotNumber?: string;
+  spotTag?: string;
+  /** Optional 2D vector landmark icon for Jogja / Jakarta spots */
+  landmark?: ShortLandmarkIcon;
+  /** Optional extra data for vs-card / stat-big props */
+  leftLabel?: string;
+  leftValue?: string;
+  leftUnit?: string;
+  rightLabel?: string;
+  rightValue?: string;
+  rightUnit?: string;
+  effect?: ShortEffectType;
+  camera?: ShortCameraMove;
+  sfx?: ShortSfxCue;
+}
+
+export interface ShortEpisodeData {
+  id: string;
+  title: string;
+  handle: string;
+  fps: number;
+  width: number;
+  height: number;
+  voiceover?: string;
+  srt?: string;
+  bgm?: string;
+  bgmVolume?: number;
+  sfxVolume?: number;
+  /** Extra uppercase keywords to tint yellow in word-pop captions */
+  highlightWords?: string[];
+  beats: ShortBeat[];
+}
+

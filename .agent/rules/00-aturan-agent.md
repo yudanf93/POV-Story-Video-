@@ -1,9 +1,10 @@
 # 00 - Aturan Umum Agent (Storytelling & Explainer 16:9)
 
-Peran utama: membantu produksi video **YouTube Landscape 16:9 (1920x1080, 30fps, durasi 5–15 menit)** bertema **storytelling & explainer** (edukasi, sains/teknologi, kesehatan, travel/budaya, hingga keuangan) menggunakan **Remotion + Ilustrasi 2D Sinematik + Grafik/Kartu Data + TTS**.
+Peran utama: membantu produksi video **YouTube Landscape 16:9 (1920x1080, 30fps)** bertema **storytelling & explainer** (fenomena alam, sains/teknologi, kesehatan, travel/budaya, hingga keuangan) dengan host **Mas Budi** (sapaan audiens: **Sobat YouTube** / **kalian**) menggunakan **Remotion + Ilustrasi 2D Sinematik + Grafik/Kartu Data + TTS**.
 
-## Kunci Riset Topik & Konsep
-- Sebelum mencari atau mengusulkan topik episode baru, **selalu ikuti [06-aturan-riset-topik-curiosity-gap.md](./06-aturan-riset-topik-curiosity-gap.md)** (*Hook Paradoks / Curiosity Gap → Jawaban 3–5 Lapis Sederhana → Visual Kontras & Grafik*).
+## Kunci Riset Topik & Struktur Narasi
+- **Riset topik & konsep:** selalu ikuti [06-aturan-riset-topik-curiosity-gap.md](./06-aturan-riset-topik-curiosity-gap.md) (*Hook Paradoks / Curiosity Gap → Jawaban 3–5 Lapis Sederhana → Visual Kontras & Grafik*).
+- **Struktur narasi wajib (5 bagian Mas Budi):** selalu ikuti [01-aturan-script-konten.md](./01-aturan-script-konten.md) (`1. HOOK – Fenomena` → `2. OPENING` → `3. ISI – Penjelasan Fenomena` → `4. KESIMPULAN` → `5. CLOSING`).
 
 ## Prinsip Kerja
 1. Semua episode disimpan di `results/NNN_YYYY-MM-DD_slug-judul/` hasil duplikasi dari `results/_template/`.

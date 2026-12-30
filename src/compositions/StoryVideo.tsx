@@ -7,6 +7,8 @@ import {
   CalloutPill,
   ChapterLightSweep,
   EndCard,
+  FireworksOverlay,
+  SubscribeCtaOverlay,
   VideoProgressBar,
 } from '../components/SceneAnimations';
 import {SrtSubtitleTrack, SubtitleOverlay} from '../components/SubtitleOverlay';
@@ -97,6 +99,63 @@ export const StoryVideo: React.FC<StoryVideoProps> = ({episode}) => {
         });
       }
     }
+
+    // CTA Like, Komen, Subscribe, Lonceng
+    if (scene.subscribeCta) {
+      const clickSrc = episode.sfx.click ?? episode.sfx.pop;
+      if (clickSrc) {
+        [
+          {offset: 22, label: 'SFX: Click Like'},
+          {offset: 58, label: 'SFX: Click Komen'},
+          {offset: 96, label: 'SFX: Click Subscribe'},
+        ].forEach((evt) => {
+          if (evt.offset < durationInFrames) {
+            sfxEvents.push({
+              id: `sfx-cta-${scene.id}-${evt.offset}`,
+              from: from + evt.offset,
+              durationInFrames: Math.min(Math.round(fps * 0.45), durationInFrames - evt.offset),
+              src: clickSrc,
+              volume: Math.min(1, sfxBaseVolume * 0.95),
+              label: evt.label,
+            });
+          }
+        });
+      }
+      if (episode.sfx.chime && 130 < durationInFrames) {
+        sfxEvents.push({
+          id: `sfx-cta-bell-${scene.id}`,
+          from: from + 130,
+          durationInFrames: Math.min(Math.round(fps * 1.1), durationInFrames - 130),
+          src: episode.sfx.chime,
+          volume: Math.min(1, sfxBaseVolume * 1.05),
+          label: 'SFX: Bell Lonceng',
+        });
+      }
+    }
+
+    // Kembang api SFX
+    if (scene.fireworks && episode.sfx.firework) {
+      if (10 < durationInFrames) {
+        sfxEvents.push({
+          id: `sfx-fw1-${scene.id}`,
+          from: from + 10,
+          durationInFrames: Math.min(Math.round(fps * 1.5), durationInFrames - 10),
+          src: episode.sfx.firework,
+          volume: sfxBaseVolume * 0.58,
+          label: `SFX: Firework (${scene.id})`,
+        });
+      }
+      if (durationInFrames > 180) {
+        sfxEvents.push({
+          id: `sfx-fw2-${scene.id}`,
+          from: from + 110,
+          durationInFrames: Math.min(Math.round(fps * 1.5), durationInFrames - 110),
+          src: episode.sfx.firework,
+          volume: sfxBaseVolume * 0.45,
+          label: `SFX: Firework 2 (${scene.id})`,
+        });
+      }
+    }
   });
 
   return (
@@ -159,9 +218,10 @@ export const StoryVideo: React.FC<StoryVideoProps> = ({episode}) => {
               fallbackGradient={scene.fallbackGradient}
             />
             <AmbientParticles />
+            {scene.fireworks ? <FireworksOverlay /> : null}
             {isNewChapter && !scene.endCard ? <ChapterLightSweep /> : null}
             <Sequence from={0} durationInFrames={durationInFrames} layout="none">
-              {scene.chapter ? (
+              {scene.chapter || (index === 0 && episode.title) ? (
                 <ChapterBadge
                   chapter={scene.chapter}
                   title={index === 0 ? episode.title : undefined}
@@ -172,6 +232,9 @@ export const StoryVideo: React.FC<StoryVideoProps> = ({episode}) => {
               ) : null}
               {scene.financeCard ? <FinanceCard card={scene.financeCard} /> : null}
               {scene.comparisonChart ? <ComparisonChart chart={scene.comparisonChart} /> : null}
+              {scene.subscribeCta ? (
+                <SubscribeCtaOverlay durationInFrames={durationInFrames} />
+              ) : null}
               {scene.endCard ? <EndCard data={scene.endCard} /> : null}
               {!episode.srt && scene.narration ? (
                 <SubtitleOverlay

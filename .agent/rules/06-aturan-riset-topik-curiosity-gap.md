@@ -6,11 +6,13 @@ Dokumen ini menjadi **kunci utama agent** setiap kali mencari ide topik, merumus
 
 ## 1. Kekuatan Konsep & Hook (*Curiosity Gap* / Paradoks)
 * **Pertemukan dua hal yang tampak bertentangan di pikiran awam:**
+  * Fenomena Alam: *Sumur hanya 66 meter peninggalan 1926* vs *terus menyemburkan uap panas hampir 100 tahun*.
   * Sains/Teknologi: *Server AI / listrik tinggi* vs *ditaruh di dasar laut*.
   * Kesehatan: *Makanan praktis yang terasa biasa* vs *badan cepat lelah setiap hari*.
   * Travel/Kota: *Euforia malam tahun baru di Jogja* vs *terjebak macet total tepat jam 00:00*.
-* **Rumuskan 1 pertanyaan spesifik & *relatable*** di kalimat awal/judul:
+* **Rumuskan 1–3 pertanyaan spesifik & *relatable*** di *hook* pembuka:
   * *"kok nggak korslet?"*
+  * *"mengapa sumber uapnya tidak kunjung habis? dari mana airnya berasal?"*
   * *"kenapa setelah makan malah cepat ngantuk?"*
   * *"gimana caranya dapat momen terbaik tanpa salah pilih zona?"*
 * **Kriteria pemilihan topik:**
@@ -25,7 +27,8 @@ Dokumen ini menjadi **kunci utama agent** setiap kali mencari ide topik, merumus
 * Berikan **kesimpulan praktis** (bukan sekadar teori) yang bisa langsung dipakai penonton.
 
 ## 3. Integrasi ke Pipeline Remotion (`D:\My Project\3D-Video`)
-* **Durasi ideal:** **5–7 menit** (~750–950 kata, kecepatan narasi ~130–145 kata/menit).
+* **Struktur narasi wajib:** setiap topik hasil riset *Curiosity Gap* dituangkan ke dalam **format 5 bagian Mas Budi** di [01-aturan-script-konten.md](./01-aturan-script-konten.md) (`1. HOOK – Fenomena` → `2. OPENING` → `3. ISI – Penjelasan Fenomena` → `4. KESIMPULAN` + CTA → `5. CLOSING`).
+* **Durasi ideal:** **5–7 menit** (~700–950 kata, kecepatan narasi ~130–145 kata/menit), atau **2–4 menit** jika user meminta versi ringkas.
 * **Pacing visual:** ganti visual (*shot*) setiap **~8–12 detik** (~32–46 *shot* per episode).
 * **Gaya visual konsisten:** ilustrasi **2D semi-realistic comic / clean line-art** dengan karakter pemandu `main-host` (`public/characters/main-host/character-sheet.md`).
 * **Elemen gerak & informasi di setiap *shot*:**

@@ -4,11 +4,16 @@
   "private": true,
   "description": "Proyek video YouTube 16:9 storytelling edukasi keuangan berbasis Remotion + Ilustrasi AI + Edge TTS",
   "scripts": {
+    "dashboard": "node scripts/dashboard-server.mjs",
     "studio": "remotion studio",
+    "studio:3001": "remotion studio --port 3001",
     "typecheck": "tsc --noEmit",
     "new-episode": "node scripts/new-episode.mjs",
     "render": "node scripts/render-episode.mjs",
-    "render:sample": "remotion render src/index.ts StoryVideo results/001_contoh-pembuka/output/contoh-pembuka_1920x1080_30fps.mp4"
+    "render:sample": "remotion render src/index.ts StoryVideo results/001_contoh-pembuka/output/contoh-pembuka_1920x1080_30fps.mp4",
+    "render:short": "remotion render src/index.ts Short001Perihelion results/S001_2026-12-30_perihelion-3-januari/output/perihelion-3-januari_1080x1920_30fps.mp4",
+    "render:s002": "remotion render src/index.ts Short002Jogja results/S002_2026-12-30_tahun-baru-jogja/output/tahun-baru-jogja_1080x1920_30fps.mp4",
+    "render:s003": "remotion render src/index.ts Short003Jakarta results/S003_2026-12-30_tahun-baru-jakarta/output/tahun-baru-jakarta_1080x1920_30fps.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",

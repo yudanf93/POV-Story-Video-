@@ -1,8 +1,9 @@
-# Character Sheet — Karakter Utama (Host / Narator POV)
+# Character Sheet — Mas Budi (Karakter Utama / Host)
 
 Referensi gambar utama (PNG): [`Professional Character Turnaround Sheet (1).png`](./Professional%20Character%20Turnaround%20Sheet%20(1).png) *(cadangan JPG: [`character-sheet.jpg`](./character-sheet.jpg))*
 
 ## Profil Karakter
+- **Nama**: **Mas Budi**
 - **Usia**: 30 tahun
 - **Pendidikan**: Sarjana (S1)
 - **Peran**: Penyampai informasi kepada masyarakat umum (host / narator edukasi keuangan & storytelling POV)

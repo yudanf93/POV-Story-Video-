@@ -36,7 +36,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'zoom-in',
       framing: 'wide',
       transition: 'fade',
-      chapter: 'Rutinitas Sehari-hari',
       image: IMG('scene-01.jpg'),
       callout: {text: 'Pagi · Roti Manis & Kopi Botolan', accent: 'gold'},
       narration:
@@ -49,7 +48,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'pan-right',
       framing: 'wide',
       transition: 'slide',
-      chapter: 'Rutinitas Sehari-hari',
       image: IMG('scene-17.jpg'),
       callout: {text: 'Siang · Mi Instan / Siap Saji', accent: 'gold'},
       narration:
@@ -62,7 +60,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'zoom-out',
       framing: 'wide',
       transition: 'fade',
-      chapter: 'Rutinitas Sehari-hari',
       image: IMG('scene-18.jpg'),
       callout: {text: 'Sore · Keripik · Malam · Minuman Manis', accent: 'sky'},
       narration:
@@ -75,7 +72,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'pan-left',
       framing: 'wide',
       transition: 'zoom',
-      chapter: 'Rutinitas Sehari-hari',
       image: IMG('scene-02.jpg'),
       callout: {text: 'Terasa Biasa, Enak & Praktis', accent: 'gold'},
       narration:
@@ -88,7 +84,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'zoom-in',
       framing: 'closeup',
       transition: 'fade',
-      chapter: 'Rutinitas Sehari-hari',
       image: IMG('scene-02.jpg'),
       callout: {text: 'Cepat Lapar & Energi Naik-Turun', accent: 'crimson'},
       narration:
@@ -649,7 +644,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'pan-left',
       framing: 'left',
       transition: 'wipe',
-      chapter: 'Langkah Kecil',
       image: IMG('scene-16.jpg'),
       callout: {text: 'Bukan Soal Sempurna, Tapi Seimbang', accent: 'gold'},
       narration:
@@ -662,7 +656,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'zoom-in',
       framing: 'wide',
       transition: 'fade',
-      chapter: 'Langkah Kecil',
       image: IMG('scene-16.jpg'),
       callout: {text: 'Cukup Sering · Cukup Sadar · Konsisten', accent: 'emerald'},
       narration:
@@ -675,7 +668,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'zoom-out',
       framing: 'closeup',
       transition: 'slide',
-      chapter: 'Langkah Kecil',
       image: IMG('scene-15.jpg'),
       callout: {text: '1 Perubahan Kecil Apa Hari Ini?', accent: 'emerald'},
       narration:
@@ -687,7 +679,6 @@ export const episode002Upf: EpisodeData = {
       camera: 'zoom-out',
       framing: 'wide',
       transition: 'fade',
-      chapter: 'Ringkasan',
       image: IMG('scene-16.jpg'),
       narration: '',
       endCard: {
