@@ -177,9 +177,9 @@ function getEpisodePresets(code, fallbackTitle, images) {
 
   if (code === 'S003') {
     return {
-      title: 'Tahun Baru di Jakarta Paling Seru di Mana Aja? (5 Spot!)',
+      title: '5 Spot Tahun Baru Jakarta Paling Meriah — Pilih Mana?',
       badge: 'SHORTS WISATA · MAS BUDI',
-      thumbnailHeadline: 'TAHUN BARU\nDI JAKARTA:\n5 SPOT SERU!',
+      thumbnailHeadline: 'BUNDARAN HI\nATAU ANCOL?',
       thumbnailSubtext: 'Bundaran HI, Monas, Ancol, TMII, Kota Tua & PIK',
       thumbnailAccent: 'gold',
       thumbnailImage: firstImg,
@@ -192,9 +192,9 @@ function getEpisodePresets(code, fallbackTitle, images) {
 
   if (code === 'S004') {
     return {
-      title: 'UMP 2027 Naik & Tarif Baru Transportasi Jakarta: Untung atau Impas?',
+      title: 'UMP 2027 Naik & Tarif TJ–MRT–LRT Baru: Untung atau Impas?',
       badge: 'SHORTS EKONOMI · MAS BUDI',
-      thumbnailHeadline: 'UMP 2027 NAIK,\nTARIF BERUBAH:\nUNTUNG / IMPAS?',
+      thumbnailHeadline: '+Rp407 RIBU,\nMAKIN HEMAT?',
       thumbnailSubtext: 'TJ Max Rp5.000 · Integrasi Max Rp10.000 · UMP Rp6,13 Jt',
       thumbnailAccent: 'gold',
       thumbnailImage: firstImg,
@@ -207,9 +207,9 @@ function getEpisodePresets(code, fallbackTitle, images) {
 
   if (code === 'S005') {
     return {
-      title: 'Perputaran Uang Konser BTS Hampir Rp2,8 T, Tapi Utang Paylater Naik 24,9%!',
+      title: 'Konser BTS Rp2,8 T, Tapi Utang Paylater Naik 24,9% — Kok?',
       badge: 'SHORTS EKONOMI · MAS BUDI',
-      thumbnailHeadline: 'KONSER BTS Rp2,8 T,\nPAYLATER NAIK\n24,9%!',
+      thumbnailHeadline: 'NABUNG DULU\nATAU FOMO?',
       thumbnailSubtext: 'Efek Ekonomi GBK vs Data Utang Paylater OJK Rp32,13 T',
       thumbnailAccent: 'crimson',
       thumbnailImage: firstImg,
@@ -222,9 +222,9 @@ function getEpisodePresets(code, fallbackTitle, images) {
 
   if (code === 'S006') {
     return {
-      title: 'Zero ODOL Mulai 6 Januari: Jalanan Makin Aman, Tapi Harga Sembako Naik?',
+      title: 'Zero ODOL 6 Januari: Jalan Aman, Tapi Harga Sembako Naik?',
       badge: 'SHORTS KEBIJAKAN · MAS BUDI',
-      thumbnailHeadline: 'ZERO ODOL\n6 JANUARI:\nSEMBAKO NAIK?',
+      thumbnailHeadline: 'TRUK RAKSASA\nDILARANG TOTAL!',
       thumbnailSubtext: 'Rugi Jalan Rp43 T vs Biaya Logistik +4,58% (Inflasi 0,16%)',
       thumbnailAccent: 'crimson',
       thumbnailImage: firstImg,
@@ -237,9 +237,9 @@ function getEpisodePresets(code, fallbackTitle, images) {
 
   if (code === 'S007') {
     return {
-      title: 'Info Diskon Akhir Tahun: Gas Jangan Sampai Ketinggalan!',
+      title: 'Diskon Akhir Tahun 2026: KAI 30%, Tol 30% & 400 Mal Sale!',
       badge: 'SHORTS PROMO · MAS BUDI',
-      thumbnailHeadline: 'DISKON BESAR\nAKHIR TAHUN:\nUP TO 80%!',
+      thumbnailHeadline: 'PROMO NATARU\nHEMAT 80%!',
       thumbnailSubtext: 'KAI 30% · Pesawat · Tol 30% · Great Sale 400 Mal · Kuliner',
       thumbnailAccent: 'emerald',
       thumbnailImage: firstImg,
@@ -497,5 +497,201 @@ export function saveEpisodeThumbnail(rootDir, code, pngDataUrl) {
     path: `results/${episode.folderName}/output/${episode.thumbFile}`,
     url: `/media/output/${encodeURIComponent(episode.code)}/${encodeURIComponent(episode.thumbFile)}?t=${Date.now()}`,
     size: buffer.length,
+  };
+}
+
+// --- CTR Packaging & Hook Audit (adapted from Jakeschincariol/youtube-agent-skill, MIT License) ---
+
+const AUDIT_ALLOWED_ACRONYMS = new Set([
+  'UPF', 'UMP', 'TJ', 'MRT', 'LRT', 'ODOL', 'ETLE', 'BTS', 'OJK', 'BMKG',
+  'KAI', 'PPN', 'DTP', 'GBK', 'PIK', 'TMII', 'DKI', 'BINA', 'PELNI', 'KBBI',
+  'AI', 'DIY', 'RI', 'BI', 'BPS', 'POV', 'BBM', 'FNB', 'SK', 'UMKM', 'IDR',
+  'CCTV', 'GPS', 'VPN', 'URL', 'WIM', 'KRL', 'PBB', 'QRIS', 'PNS', 'ASN',
+]);
+
+const AUDIT_STOPWORDS_ID = new Set([
+  'di', 'ke', 'dari', 'dan', 'yang', 'ini', 'itu', 'untuk', 'atau', 'tapi',
+  'dengan', 'pada', 'adalah', 'ada', 'bisa', 'jadi', 'akan', 'saat', 'nya',
+  'aja', 'saja', 'dalam', 'juga', 'tidak', 'nggak', 'gak', 'masih', 'lebih',
+  'paling', 'mulai', 'baru', 'bukan', 'bikin', 'sampai', 'seru', 'mana',
+  'apa', 'siapa', 'kenapa', 'kok', 'rp', 'jt', 't', 's', 'd',
+]);
+
+function tokenizeSignificantId(text) {
+  const cleaned = String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+  const out = [];
+  const seen = new Set();
+  for (const tok of cleaned.split(/\s+/)) {
+    if (tok.length < 2 || AUDIT_STOPWORDS_ID.has(tok) || seen.has(tok)) continue;
+    seen.add(tok);
+    out.push(tok);
+  }
+  return out;
+}
+
+export function extractFirstHook(scriptClean) {
+  const lines = [];
+  for (const rawLine of String(scriptClean || '').split(/\r?\n/)) {
+    const s = rawLine.trim();
+    if (!s || s.startsWith('#') || s.startsWith('---') || s.startsWith('>')) continue;
+    if (/^(?:sumber|referensi|catatan)\s*:/i.test(s)) break;
+    if (/^(?:assalamualaikum|waalaikum|halo,?\s*sobat\s+youtube)/i.test(s) && lines.length === 0) {
+      continue;
+    }
+    const clean = s.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1');
+    lines.push(clean);
+    if (lines.join(' ').split(/\s+/).length >= 28) break;
+  }
+  const joined = lines.join(' ').replace(/\s+/g, ' ').trim();
+  if (!joined) return '';
+  const parts = joined.split(/(?<=[.!?])\s+/);
+  let chosen = parts[0] || '';
+  if (chosen.split(/\s+/).length < 12 && parts.length > 1) {
+    const combined = `${parts[0]} ${parts[1]}`;
+    if (combined.split(/\s+/).length <= 38) chosen = combined;
+  }
+  return chosen.trim();
+}
+
+export function auditEpisodePackaging({title = '', thumbnailHeadline = '', scriptClean = '', description = '', hashtags = ''}) {
+  const t = String(title || '').replace(/\s+/g, ' ').trim();
+  const th = String(thumbnailHeadline || '').replace(/\s+/g, ' ').trim();
+  const desc = String(description || '');
+  const hashStr = String(hashtags || '');
+
+  let score = 100;
+  const issues = [];
+  const add = (level, message, penalty = 0) => {
+    score -= penalty;
+    issues.push({level, message, penalty});
+  };
+
+  // Title length
+  const titleLen = t.length;
+  if (titleLen > 100) add('FAIL', `Judul ${titleLen} karakter (melebihi batas keras YouTube 100 karakter).`, 30);
+  else if (titleLen > 65) add('WARN', `Judul ${titleLen} karakter (ideal desktop ≤60, aman ≤65).`, 10);
+  else add('PASS', `Panjang judul ideal (${titleLen} karakter).`);
+
+  // Front-loading & mobile preview
+  const mobilePreview = titleLen > 40 ? `${t.slice(0, 40).trimEnd()}...` : t;
+  const first40 = t.slice(0, 40);
+  const concreteRe = /(?:\d+|rp\s*\d+|%|persen|\b(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b|\b(?:ump|ojk|bmkg|kai|bts|odol|etle|tj|mrt|lrt|transjakarta|jogja|jakarta|upf|kamojang|malioboro|tugu|gbk|paylater|pelni|bina)\b)/i;
+  if (/^\s*(?:video\s+ini|penjelasan\s+tentang|pembahasan|episode\s+\d+|selamat\s+datang|mari\s+kita)/i.test(first40)) {
+    add('WARN', '40 karakter pertama dibuka frasa lemah — taruh subjek/angka di depan.', 10);
+  } else if (!concreteRe.test(first40) && !first40.includes('?')) {
+    add('WARN', '40 karakter pertama belum memuat angka/entitas/tanda tanya kuat.', 10);
+  } else {
+    add('PASS', '40 karakter pertama langsung menampilkan inti topik.');
+  }
+
+  // Concrete signal
+  if (!concreteRe.test(t)) add('WARN', 'Tambahkan angka, tanggal, persen, atau nama entitas spesifik di judul.', 10);
+
+  // ALL-CAPS
+  const capsWords = (t.match(/\b[A-Z]{3,}\b/g) || []).filter((w) => !AUDIT_ALLOWED_ACRONYMS.has(w));
+  if (capsWords.length > 2) {
+    add('WARN', `Terlalu banyak ALL-CAPS non-akronim: ${capsWords.join(', ')} (maks. 2).`, 8);
+  }
+
+  // Banned clickbait
+  const banned = t.match(/\b(?:halo\s+guys|luar\s+biasa\s+banget|auto\s+kaya|dijamin\s+100%|gak\s+bakal\s+percaya|mencengangkan|wajib\s+banget|viral\s+banget)\b/gi);
+  if (banned) {
+    add('FAIL', `Mengandung kata terlarang/clickbait: ${[...new Set(banned.map((x) => x.toLowerCase()))].join(', ')}.`, 15);
+  }
+
+  // Thumbnail checks
+  const thumbWords = th ? th.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)) : [];
+  const thumbWordCount = thumbWords.length;
+  let duplicateWords = [];
+  if (th) {
+    if (thumbWordCount > 6) add('FAIL', `Teks thumbnail ${thumbWordCount} kata (target ≤4 kata).`, 16);
+    else if (thumbWordCount > 4) add('WARN', `Teks thumbnail ${thumbWordCount} kata (ideal maks. 4 kata).`, 8);
+    else add('PASS', `Teks thumbnail ringkas (${thumbWordCount} kata).`);
+
+    const tSet = new Set(tokenizeSignificantId(t));
+    const thTokens = tokenizeSignificantId(th);
+    duplicateWords = thTokens.filter((w) => tSet.has(w));
+    const ratio = thTokens.length ? duplicateWords.length / thTokens.length : 0;
+    if (duplicateWords.length >= 3 || (duplicateWords.length >= 2 && ratio >= 0.5)) {
+      add('FAIL', `Duplikasi judul & thumbnail (${duplicateWords.join(', ')}). Gunakan teks thumbnail pelengkap!`, 20);
+    } else if (duplicateWords.length >= 2 || ratio >= 0.35) {
+      add('WARN', `Ada kata berulang judul vs thumbnail (${duplicateWords.join(', ')}).`, 10);
+    } else {
+      add('PASS', 'Judul & thumbnail saling melengkapi (duplikasi minimal).');
+    }
+  }
+
+  // Hashtag count
+  const hashtagMatches = hashStr.match(/#[A-Za-z0-9_]+/g) || [];
+  const hashtagCount = hashtagMatches.length;
+  if (hashtagCount > 15) add('WARN', `Hashtag ${hashtagCount} (batas aman YouTube ≤15 agar tidak dianggap spam).`, 8);
+  else if (hashtagCount < 5) add('WARN', `Hashtag hanya ${hashtagCount} (rekomendasi 10–14 hashtag relevan).`, 4);
+  else add('PASS', `Jumlah hashtag aman & optimal (${hashtagCount}/15).`);
+
+  // SEO 2-line above-the-fold check
+  const firstTwoLines = desc.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 2).join(' ');
+  const foldTokens = new Set(tokenizeSignificantId(firstTwoLines));
+  const titleTokens = tokenizeSignificantId(t);
+  const seoHits = titleTokens.filter((w) => foldTokens.has(w));
+  const seoFirstTwoLinesOk = seoHits.length >= Math.min(2, titleTokens.length);
+  if (seoFirstTwoLinesOk) add('PASS', `SEO 2 baris pertama deskripsi memuat kata kunci utama (${seoHits.slice(0, 4).join(', ')}).`);
+  else add('WARN', '2 baris pertama deskripsi belum memuat ≥2 kata kunci utama dari judul.', 6);
+
+  const packagingScore = Math.max(0, Math.min(100, score));
+  const packagingVerdict = packagingScore >= 80 ? 'SIAP UPLOAD' : packagingScore >= 60 ? 'PERLU POLES' : 'REVISI PACKAGING';
+
+  // Hook score
+  const firstHook = extractFirstHook(scriptClean);
+  const lowHook = firstHook.toLowerCase();
+  const hWords = firstHook ? firstHook.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length : 0;
+  const clamp = (v) => Math.round(Math.max(0, Math.min(100, v)));
+  const countMatches = (re) => (lowHook.match(re) || []).length;
+
+  const dims = {
+    SPECIFICITY: clamp(
+      32 +
+      Math.min(34, countMatches(/(?:\brp\s*\d[\d.,]*|\d+[.,]?\d*\s*(?:%|persen|ribu|rb|juta|jt|miliar|triliun|t|jam|hari|tahun|meter|mal|spot|tempat)\b|\b\d+\b)/g) * 18) +
+      Math.min(16, countMatches(/\b(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b/g) * 10) +
+      Math.min(26, countMatches(/\b(?:ump|ojk|bmkg|kai|bts|odol|etle|tj|mrt|lrt|transjakarta|pelni|gbk|bina|upf|kemenhub|bps|bi|dki|jogja|yogyakarta|jakarta|kamojang|venus|paylater)\b/g) * 13) -
+      countMatches(/\b(?:hal\s+menarik|sesuatu\s+yang|banyak\s+orang\s+bilang|info\s+penting)\b/g) * 18
+    ),
+    ADDRESS: clamp(
+      38 +
+      Math.min(38, countMatches(/\b(?:kamu|kalian|sobat|kita|dompetmu|gajimu|pekerja|warga|keluarga)\b/g) * 22) +
+      Math.min(30, countMatches(/\b(?:bayangkan|jangan\s+sampai|mulai|cek|hati-hati|simak|bingung|siap-siap|waspada)\b/g) * 20) -
+      (/^\s*(?:halo\s+guys|hai\s+semuanya|selamat\s+datang|assalamualaikum|di\s+video\s+kali\s+ini|kembali\s+lagi\s+bersama)/i.test(lowHook) ? 32 : 0)
+    ),
+    STAKES: clamp(30 + Math.min(70, countMatches(/\b(?:rugi|untung|impas|naik|turun|utang|paylater|bahaya|hoax|hoaks|diskon|promo|gratis|ketinggalan|macet|dilarang|tilang|sembako|hemat|lelah|penyakit|aman|panas\s+ekstrem|seru|salah\s+pilih|tembus|habis|bengkak|rusak|fomo|jebakan)\b/g) * 23)),
+    CURIOSITY: clamp(32 + Math.min(52, countMatches(/(?:\?|\btapi\b|\bnamun\b|\bpadahal\b|\bbenarkah\b|\bkenapa\b|\bmengapa\b|\bkok\b|\bternyata\b|\bsebenarnya\b|\batau\b|\bbukan\b|\bjangan\b|\brahasia\b|\bhampir\b|\bresmi\b|\bpaling\b|\bjustru\b|\bkatanya\b|—|\.\.\.)/g) * 17) + (firstHook.includes('?') ? 18 : 0)),
+    BREVITY: hWords >= 10 && hWords <= 26 ? 100 : (hWords >= 7 && hWords <= 9 ? 82 : (hWords >= 27 && hWords <= 34 ? 80 : (hWords < 7 ? Math.max(25, 40 + hWords * 6) : Math.max(20, 80 - (hWords - 34) * 3)))),
+  };
+  const dimEntries = Object.entries(dims);
+  const mean = dimEntries.reduce((a, [, v]) => a + v, 0) / dimEntries.length;
+  const minEntry = dimEntries.reduce((a, b) => (b[1] < a[1] ? b : a));
+  const hookScore = firstHook ? clamp(0.6 * mean + 0.4 * minEntry[1]) : 0;
+  const hookVerdict = !firstHook ? 'NASKAH KOSONG' : (hookScore >= 75 ? 'KUAT' : (hookScore >= 55 ? 'CUKUP' : 'PERLU REVISI'));
+  const hookTips = {
+    SPECIFICITY: 'Tambahkan angka, Rp/persen, tanggal, atau instansi/lokasi nyata.',
+    ADDRESS: "Libatkan penonton langsung ('kamu', 'kalian', 'pekerja', 'bayangkan', 'jangan sampai').",
+    STAKES: 'Perjelas dampak ke dompet, waktu, kesehatan, atau keamanan.',
+    CURIOSITY: "Tambahkan kontras ('tapi/padahal/justru') atau pertanyaan ('?').",
+    BREVITY: 'Padatkan kalimat pembuka ke 10–26 kata agar cepat menyentak.',
+  };
+
+  return {
+    packagingScore,
+    packagingVerdict,
+    mobilePreview,
+    titleLen,
+    thumbWordCount,
+    duplicateWords,
+    hashtagCount,
+    seoFirstTwoLinesOk,
+    issues,
+    firstHook,
+    hookScore,
+    hookVerdict,
+    hookWeakest: minEntry[0],
+    hookTip: hookTips[minEntry[0]] || '',
   };
 }

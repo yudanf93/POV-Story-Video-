@@ -2,7 +2,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  auditEpisodePackaging,
   buildDefaultMetadata,
+  extractFirstHook,
   generateAllEpisodes,
   generateEpisodeMetadata,
   getEpisodeByCode,
@@ -639,6 +641,14 @@ function renderDetailPage(episode, allEpisodes) {
     )
     .join('');
 
+  const audit = auditEpisodePackaging({
+    title: meta.title,
+    thumbnailHeadline: meta.thumbnailHeadline,
+    scriptClean: episode.scriptClean,
+    description: meta.description,
+    hashtags: meta.hashtags,
+  });
+
   const payload = {
     code: episode.code,
     folderName: episode.folderName,
@@ -646,6 +656,8 @@ function renderDetailPage(episode, allEpisodes) {
     thumbFile: episode.thumbFile,
     initialAccent: meta.thumbnailAccent || 'gold',
     hasThumbnail: episode.hasThumbnail,
+    firstHook: extractFirstHook(episode.scriptClean),
+    scriptClean: episode.scriptClean || '',
   };
 
   const body = `
@@ -741,7 +753,7 @@ function renderDetailPage(episode, allEpisodes) {
 
         <div class="field">
           <div class="field-header">
-            <label for="ytDescription">Deskripsi YouTube + Timestamp Babak</label>
+            <label for="ytDescription">Deskripsi YouTube</label>
             <button class="btn btn-sm" type="button" onclick="copyText('ytDescription', 'Deskripsi')">📋 Copy</button>
           </div>
           <textarea id="ytDescription" rows="13">${escapeHtml(meta.description)}</textarea>
@@ -773,7 +785,49 @@ function renderDetailPage(episode, allEpisodes) {
           <code>${escapeHtml(episode.captionFile)}</code>, <code>${escapeHtml(episode.descFile)}</code>
         </div>
       </section>
-    </div>`;
+    </div>
+
+    <section class="panel" id="packagingAuditPanel" style="margin-top:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0 0 2px;">CTR Packaging &amp; Hook Audit</h2>
+          <div class="hint">Otomatis mengecek pasangan Judul + Thumbnail, potongan mobile 40 karakter, SEO 2 baris pertama, hashtag (≤15), &amp; skor hook pembuka.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span id="auditPackPill" class="badge ${audit.packagingScore >= 80 ? 'ok' : (audit.packagingScore >= 60 ? 'gold' : '')}">Packaging: ${audit.packagingScore}/100 (${escapeHtml(audit.packagingVerdict)})</span>
+          <span id="auditHookPill" class="badge ${audit.hookScore >= 75 ? 'ok' : (audit.hookScore >= 55 ? 'gold' : '')}">Hook: ${audit.hookScore}/100 (${escapeHtml(audit.hookVerdict)})</span>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:14px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+        <div class="stat" style="padding:14px 16px;">
+          <div class="label">Preview Feed Mobile (40 char)</div>
+          <div id="auditMobilePreview" style="font-size:14px; font-weight:700; color:#f8fafc; line-height:1.4;">${escapeHtml(audit.mobilePreview || '-')}</div>
+        </div>
+        <div class="stat" style="padding:14px 16px;">
+          <div class="label">Teks Thumbnail &amp; Duplikasi</div>
+          <div id="auditThumbDup" style="font-size:14px; font-weight:700; color:#f8fafc; line-height:1.4;">${audit.thumbWordCount} kata · duplikat: ${escapeHtml(audit.duplicateWords.length ? audit.duplicateWords.join(', ') : 'tidak ada')}</div>
+        </div>
+        <div class="stat" style="padding:14px 16px;">
+          <div class="label">Hashtag &amp; SEO 2 Baris Pertama</div>
+          <div id="auditSeoHash" style="font-size:14px; font-weight:700; color:#f8fafc; line-height:1.4;">${audit.hashtagCount}/15 hashtag · SEO 2 baris: ${audit.seoFirstTwoLinesOk ? 'OK' : 'perlu kata kunci'}</div>
+        </div>
+      </div>
+
+      <div id="auditIssuesList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+        ${audit.issues
+          .map((iss) => {
+            const color = iss.level === 'PASS' ? '#34d399' : iss.level === 'WARN' ? '#f5b942' : '#f87171';
+            return `<div style="font-size:13px; color:#cbd5e1;"><span style="color:${color}; font-weight:800;">[${escapeHtml(iss.level)}]</span> ${escapeHtml(iss.message)}</div>`;
+          })
+          .join('')}
+      </div>
+
+      <div class="saved-preview" style="margin-top:10px; padding-top:10px;">
+        <strong>Hook Pembuka:</strong> <span id="auditHookText" style="color:#e2e8f0;">${escapeHtml(audit.firstHook || '(naskah belum tersedia)')}</span>
+        <div id="auditHookHint" style="margin-top:4px;">Tautan terlemah: <code>${escapeHtml(audit.hookWeakest)}</code> — ${escapeHtml(audit.hookTip)}</div>
+      </div>
+    </section>`;
 
   const script = `<script>
     const EP = ${safeJsonForScript(payload)};
@@ -1004,9 +1058,120 @@ function renderDetailPage(episode, allEpisodes) {
       a.click();
     }
 
+    const ALLOWED_ACRONYMS = new Set([
+      'UPF','UMP','TJ','MRT','LRT','ODOL','ETLE','BTS','OJK','BMKG','KAI','PPN','DTP',
+      'GBK','PIK','TMII','DKI','BINA','PELNI','KBBI','AI','DIY','RI','BI','BPS','POV',
+      'BBM','FNB','SK','UMKM','IDR','CCTV','GPS','VPN','URL','WIM','KRL','PBB','QRIS','PNS','ASN'
+    ]);
+    const STOPWORDS_ID = new Set([
+      'di','ke','dari','dan','yang','ini','itu','untuk','atau','tapi','dengan','pada','adalah',
+      'ada','bisa','jadi','akan','saat','nya','aja','saja','dalam','juga','tidak','nggak','gak',
+      'masih','lebih','paling','mulai','baru','bukan','bikin','sampai','seru','mana','apa','siapa','kenapa','kok','rp','jt','t','s','d'
+    ]);
+
+    function tokenizeSig(text) {
+      const cleaned = String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+      const out = [];
+      const seen = new Set();
+      for (const tok of cleaned.split(/\s+/)) {
+        if (tok.length < 2 || STOPWORDS_ID.has(tok) || seen.has(tok)) continue;
+        seen.add(tok);
+        out.push(tok);
+      }
+      return out;
+    }
+
+    function escapeHtmlClient(v) {
+      return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function runLiveAudit() {
+      const t = document.getElementById('ytTitle').value.replace(/\s+/g, ' ').trim();
+      const th = document.getElementById('thumbnailHeadline').value.replace(/\s+/g, ' ').trim();
+      const desc = document.getElementById('ytDescription').value || '';
+      const hashStr = document.getElementById('ytHashtags').value || '';
+
+      let score = 100;
+      const issues = [];
+      const add = (level, msg, pen) => { score -= (pen || 0); issues.push({level, msg}); };
+
+      if (t.length > 100) add('FAIL', 'Judul ' + t.length + ' karakter (batas keras YouTube 100).', 30);
+      else if (t.length > 65) add('WARN', 'Judul ' + t.length + ' karakter (ideal desktop ≤60, aman ≤65).', 10);
+      else add('PASS', 'Panjang judul ideal (' + t.length + ' karakter).', 0);
+
+      const mobilePreview = t.length > 40 ? t.slice(0, 40).trimEnd() + '...' : t;
+      const first40 = t.slice(0, 40);
+      const concreteRe = /(?:\d+|rp\s*\d+|%|persen|\b(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b|\b(?:ump|ojk|bmkg|kai|bts|odol|etle|tj|mrt|lrt|transjakarta|jogja|jakarta|upf|kamojang|malioboro|tugu|gbk|paylater|pelni|bina)\b)/i;
+      if (/^\s*(?:video\s+ini|penjelasan\s+tentang|pembahasan|episode\s+\d+|selamat\s+datang|mari\s+kita)/i.test(first40)) {
+        add('WARN', '40 karakter pertama dibuka frasa lemah — taruh subjek/angka di depan.', 10);
+      } else if (!concreteRe.test(first40) && first40.indexOf('?') === -1) {
+        add('WARN', '40 karakter pertama belum memuat angka/entitas/tanda tanya kuat.', 10);
+      } else {
+        add('PASS', '40 karakter pertama langsung menampilkan inti topik.', 0);
+      }
+
+      if (!concreteRe.test(t)) add('WARN', 'Tambahkan angka, tanggal, persen, atau nama entitas spesifik di judul.', 10);
+
+      const capsWords = (t.match(/\b[A-Z]{3,}\b/g) || []).filter((w) => !ALLOWED_ACRONYMS.has(w));
+      if (capsWords.length > 2) add('WARN', 'Terlalu banyak ALL-CAPS non-akronim: ' + capsWords.join(', ') + ' (maks. 2).', 8);
+
+      const banned = t.match(/\b(?:halo\s+guys|luar\s+biasa\s+banget|auto\s+kaya|dijamin\s+100%|gak\s+bakal\s+percaya|mencengangkan|wajib\s+banget|viral\s+banget)\b/gi);
+      if (banned) add('FAIL', 'Mengandung kata terlarang/clickbait: ' + Array.from(new Set(banned.map((x) => x.toLowerCase()))).join(', ') + '.', 15);
+
+      const thumbWords = th ? th.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)) : [];
+      let dup = [];
+      if (th) {
+        if (thumbWords.length > 6) add('FAIL', 'Teks thumbnail ' + thumbWords.length + ' kata (target ≤4 kata).', 16);
+        else if (thumbWords.length > 4) add('WARN', 'Teks thumbnail ' + thumbWords.length + ' kata (ideal maks. 4 kata).', 8);
+        else add('PASS', 'Teks thumbnail ringkas (' + thumbWords.length + ' kata).', 0);
+
+        const tSet = new Set(tokenizeSig(t));
+        const thTok = tokenizeSig(th);
+        dup = thTok.filter((w) => tSet.has(w));
+        const ratio = thTok.length ? dup.length / thTok.length : 0;
+        if (dup.length >= 3 || (dup.length >= 2 && ratio >= 0.5)) {
+          add('FAIL', 'Duplikasi judul & thumbnail (' + dup.join(', ') + '). Gunakan teks thumbnail pelengkap!', 20);
+        } else if (dup.length >= 2 || ratio >= 0.35) {
+          add('WARN', 'Ada kata berulang judul vs thumbnail (' + dup.join(', ') + ').', 10);
+        } else {
+          add('PASS', 'Judul & thumbnail saling melengkapi (duplikasi minimal).', 0);
+        }
+      }
+
+      const hashCount = (hashStr.match(/#[A-Za-z0-9_]+/g) || []).length;
+      if (hashCount > 15) add('WARN', 'Hashtag ' + hashCount + ' (batas aman YouTube ≤15).', 8);
+      else if (hashCount < 5) add('WARN', 'Hashtag hanya ' + hashCount + ' (rekomendasi 10–14).', 4);
+      else add('PASS', 'Jumlah hashtag aman & optimal (' + hashCount + '/15).', 0);
+
+      const firstTwo = desc.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 2).join(' ');
+      const foldSet = new Set(tokenizeSig(firstTwo));
+      const tTok = tokenizeSig(t);
+      const seoHits = tTok.filter((w) => foldSet.has(w));
+      const seoOk = seoHits.length >= Math.min(2, tTok.length);
+      if (seoOk) add('PASS', 'SEO 2 baris pertama memuat kata kunci utama (' + seoHits.slice(0, 4).join(', ') + ').', 0);
+      else add('WARN', '2 baris pertama deskripsi belum memuat ≥2 kata kunci utama dari judul.', 6);
+
+      score = Math.max(0, Math.min(100, score));
+      const verdict = score >= 80 ? 'SIAP UPLOAD' : (score >= 60 ? 'PERLU POLES' : 'REVISI PACKAGING');
+      const pill = document.getElementById('auditPackPill');
+      pill.textContent = 'Packaging: ' + score + '/100 (' + verdict + ')';
+      pill.className = 'badge ' + (score >= 80 ? 'ok' : (score >= 60 ? 'gold' : ''));
+
+      document.getElementById('auditMobilePreview').textContent = mobilePreview || '-';
+      document.getElementById('auditThumbDup').textContent = thumbWords.length + ' kata · duplikat: ' + (dup.length ? dup.join(', ') : 'tidak ada');
+      document.getElementById('auditSeoHash').textContent = hashCount + '/15 hashtag · SEO 2 baris: ' + (seoOk ? 'OK' : 'perlu kata kunci');
+      document.getElementById('auditIssuesList').innerHTML = issues.map((iss) => {
+        const col = iss.level === 'PASS' ? '#34d399' : (iss.level === 'WARN' ? '#f5b942' : '#f87171');
+        return '<div style="font-size:13px; color:#cbd5e1;"><span style="color:' + col + '; font-weight:800;">[' + iss.level + ']</span> ' + escapeHtmlClient(iss.msg) + '</div>';
+      }).join('');
+    }
+
     ['thumbnailImage', 'badge', 'thumbnailHeadline', 'thumbnailSubtext'].forEach((id) => {
       document.getElementById(id).addEventListener('input', renderCanvas);
       document.getElementById(id).addEventListener('change', renderCanvas);
+    });
+    ['ytTitle', 'thumbnailHeadline', 'ytDescription', 'ytHashtags'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', runLiveAudit);
     });
     document.getElementById('ytTitle').addEventListener('input', updateTitleCount);
     document.querySelectorAll('.accent-btn').forEach((btn) => {
@@ -1019,6 +1184,7 @@ function renderDetailPage(episode, allEpisodes) {
 
     setAccentButtons();
     updateTitleCount();
+    runLiveAudit();
     renderCanvas();
   </script>`;
 

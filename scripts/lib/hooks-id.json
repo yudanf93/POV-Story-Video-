@@ -1,0 +1,86 @@
+[
+  {
+    "id": "paradoks-kontras",
+    "name": "Paradoks / Kontras Dua Fakta",
+    "pattern": "[Fakta A positif/besar], tapi [Fakta B berlawanan/mengkhawatirkan] — kok bisa?",
+    "example": "Perputaran uang konser BTS tembus hampir Rp2,8 triliun, tapi utang paylater justru naik 24,9%!",
+    "keywords": ["\\btapi\\b", "\\bnamun\\b", "\\bpadahal\\b", "\\bjustru\\b", "\\bsebaliknya\\b", "\\bdi sisi lain\\b", "\\bkok bisa\\b"]
+  },
+  {
+    "id": "mitos-vs-fakta",
+    "name": "Bongkar Mitos / Anti-Hoaks",
+    "pattern": "Katanya [klaim viral], benarkah? Ini fakta resminya!",
+    "example": "Katanya 3 Januari Bumi paling dekat Matahari dan bakal panas ekstrem — hoax atau fakta?",
+    "keywords": ["\\bhoax\\b", "\\bhoaks\\b", "\\bmitos\\b", "\\bfakta\\b", "\\bkatanya\\b", "\\bbenarkah\\b", "\\bbukan berarti\\b", "\\bcek fakta\\b"]
+  },
+  {
+    "id": "batas-waktu-deadline",
+    "name": "Tanggal / Kebijakan Baru / Deadline",
+    "pattern": "Mulai [tanggal/bulan], [aturan/perubahan resmi] berlaku — siapa yang kena dampaknya?",
+    "example": "Mulai 6 Januari truk muatan raksasa resmi dilarang total — apakah harga sembako ikut naik?",
+    "keywords": ["\\bmulai\\s+\\d+", "\\bmulai\\s+(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\\b", "\\bberlaku\\b", "\\bresmi\\b", "\\bsejak\\b", "\\b\\d{1,2}\\s+(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\\b"]
+  },
+  {
+    "id": "angka-mengejutkan",
+    "name": "Angka / Skala Fantastis",
+    "pattern": "[Subjek] tembus [angka besar/persen/Rp] dalam [waktu singkat]!",
+    "example": "Negara rugi Rp43 triliun setahun akibat jalan rusak karena truk kelebihan muatan!",
+    "keywords": ["\\btembus\\b", "\\bhampir\\b", "\\btriliun\\b", "\\bmiliar\\b", "\\b\\d+[.,]?\\d*\\s*(?:%|persen)\\b", "\\brp\\s*\\d+"]
+  },
+  {
+    "id": "dilema-untung-rugi",
+    "name": "Dilema Untung vs Rugi / Impas",
+    "pattern": "[Perubahan A] dan [Perubahan B] — sebenarnya kita makin untung atau malah impas?",
+    "example": "Gaji UMP 2027 naik, tarif Transjakarta–MRT–LRT berubah — sebenarnya pekerja makin untung atau impas?",
+    "keywords": ["\\buntung\\b", "\\brugi\\b", "\\bimpas\\b", "\\buntung atau\\b", "\\bataukah\\b", "\\bsebenarnya\\b", "\\bmakin\\b"]
+  },
+  {
+    "id": "kerugian-tersembunyi",
+    "name": "Biaya / Risiko Tersembunyi Sehari-hari",
+    "pattern": "Terlihat sepele, padahal [kebiasaan/biaya] diam-diam bikin [dampak nyata].",
+    "example": "Pagi roti manis, siang mi instan, terasa biasa — tapi kok badan makin cepat lelah dan gampang lapar?",
+    "keywords": ["\\bdiam-diam\\b", "\\btersembunyi\\b", "\\bcepat lelah\\b", "\\bdompet\\b", "\\bbocor\\b", "\\bbeban\\b", "\\brisiko\\b", "\\bterasa biasa\\b"]
+  },
+  {
+    "id": "fomo-promo-hemat",
+    "name": "Promo / Diskon / Jangan Ketinggalan",
+    "pattern": "Jangan sampai ketinggalan! [Diskon/promo] berlaku sampai [batas waktu].",
+    "example": "Jangan sampai ketinggalan deretan diskon besar akhir tahun hingga 50% sampai awal Januari!",
+    "keywords": ["\\bdiskon\\b", "\\bpromo\\b", "\\bpotongan\\b", "\\bsale\\b", "\\bcashback\\b", "\\bhemat\\b", "\\bketinggalan\\b", "\\bgratis\\b"]
+  },
+  {
+    "id": "alarm-peringatan",
+    "name": "Peringatan Dini / Larangan Resmi",
+    "pattern": "Hati-hati! Mulai sekarang [tindakan] bisa kena [sanksi/dampak].",
+    "example": "Mulai 6 Januari truk kelebihan muatan resmi ditindak tegas lewat operasi gabungan dan tilang ETLE!",
+    "keywords": ["\\bhati-hati\\b", "\\bperingatan\\b", "\\bdilarang\\b", "\\btilang\\b", "\\bsanksi\\b", "\\bdenda\\b", "\\bditindak\\b", "\\bbahaya\\b"]
+  },
+  {
+    "id": "daftar-terkurasi",
+    "name": "Daftar Terkurasi Anti-Salah Pilih",
+    "pattern": "[Angka] tempat/cara wajib buat [momen] tanpa [masalah umum].",
+    "example": "Bingung cari tempat malam tahun baru di Jogja tanpa terjebak macet? Ini 5 spot wajibnya!",
+    "keywords": ["\\b[3-7]\\s+(?:tempat|spot|cara|alasan|fakta|tips|langkah|hal)\\b", "\\bwajib\\b", "\\btanpa\\s+(?:macet|salah|ribet|mahal|drama)\\b", "\\banti[-\\s]macet\\b"]
+  },
+  {
+    "id": "fenomena-misteri",
+    "name": "Fenomena Unik / Kok Bisa?",
+    "pattern": "Bayangkan, [fenomena unik bertahun-tahun] — mengapa tidak pernah habis?",
+    "example": "Bayangkan, ada sumur sedalam 66 meter yang terus menyemburkan uap panas hampir 100 tahun!",
+    "keywords": ["\\bbayangkan\\b", "\\bmengapa\\b", "\\bkenapa\\b", "\\bdari mana\\b", "\\bbagaimana\\b", "\\bfenomena\\b", "\\brahasia\\b"]
+  },
+  {
+    "id": "kebiasaan-sehari-hari",
+    "name": "Kebiasaan Harian yang Dianggap Biasa",
+    "pattern": "[Aktivitas harian relatable] — pernah sadar dampaknya dalam jangka panjang?",
+    "example": "Ratusan ribu orang berangkat ke Jogja demi jam 00.00, tapi banyak yang justru terjebak macet di jalan.",
+    "keywords": ["\\bsetiap hari\\b", "\\btiap hari\\b", "\\bsering\\b", "\\bbiasa\\b", "\\bpernahkah\\b", "\\bpernah nggak\\b", "\\bpagi\\b.*\\bsiang\\b", "\\bribuan orang\\b"]
+  },
+  {
+    "id": "perbandingan-nyata",
+    "name": "Perbandingan Dua Sisi / Data vs Realita",
+    "pattern": "Di satu sisi [sisi A], tapi di sisi lain [sisi B] — mana yang lebih masuk akal?",
+    "example": "Di daratan hampir 40% listrik pusat data habis untuk AC, sementara di laut dinginnya gratis dari alam!",
+    "keywords": ["\\bdibanding\\b", "\\bvs\\b", "\\bsementara\\b", "\\bsedangkan\\b", "\\bmana yang\\b", "\\bdi satu sisi\\b", "\\bdi sisi lain\\b"]
+  }
+]
