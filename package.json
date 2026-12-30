@@ -11,9 +11,15 @@
     "new-episode": "node scripts/new-episode.mjs",
     "render": "node scripts/render-episode.mjs",
     "render:sample": "remotion render src/index.ts StoryVideo results/001_contoh-pembuka/output/contoh-pembuka_1920x1080_30fps.mp4",
+    "render:003": "remotion render src/index.ts Episode003Jogja results/003_2026-12-29_tahun-baru-jogja/output/tahun-baru-jogja_1920x1080_30fps.mp4",
     "render:short": "remotion render src/index.ts Short001Perihelion results/S001_2026-12-30_perihelion-3-januari/output/perihelion-3-januari_1080x1920_30fps.mp4",
+    "render:s001": "remotion render src/index.ts Short001Perihelion results/S001_2026-12-30_perihelion-3-januari/output/perihelion-3-januari_1080x1920_30fps.mp4",
     "render:s002": "remotion render src/index.ts Short002Jogja results/S002_2026-12-30_tahun-baru-jogja/output/tahun-baru-jogja_1080x1920_30fps.mp4",
-    "render:s003": "remotion render src/index.ts Short003Jakarta results/S003_2026-12-30_tahun-baru-jakarta/output/tahun-baru-jakarta_1080x1920_30fps.mp4"
+    "render:s003": "remotion render src/index.ts Short003Jakarta results/S003_2026-12-30_tahun-baru-jakarta/output/tahun-baru-jakarta_1080x1920_30fps.mp4",
+    "render:s004": "remotion render src/index.ts Short004TarifUmp results/S004_2026-12-30_tarif-transportasi-ump-2027/output/tarif-transportasi-ump-2027_1080x1920_30fps.mp4",
+    "render:s005": "remotion render src/index.ts Short005BtsPaylater results/S005_2026-12-30_konser-bts-paylater/output/konser-bts-paylater_1080x1920_30fps.mp4",
+    "render:s006": "remotion render src/index.ts Short006ZeroOdol results/S006_2026-12-30_zero-odol-etle-sembako/output/zero-odol-etle-sembako_1080x1920_30fps.mp4",
+    "render:s007": "remotion render src/index.ts Short007DiskonAkhirTahun results/S007_2026-12-30_diskon-akhir-tahun/output/diskon-akhir-tahun_1080x1920_30fps.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",

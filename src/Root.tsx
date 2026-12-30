@@ -8,6 +8,10 @@ import {sampleEpisode} from './data/sampleEpisode';
 import {short001Perihelion} from './data/short001Perihelion';
 import {short002Jogja} from './data/short002Jogja';
 import {short003Jakarta} from './data/short003Jakarta';
+import {short004TarifUmp} from './data/short004TarifUmp';
+import {short005BtsPaylater} from './data/short005BtsPaylater';
+import {short006ZeroOdol} from './data/short006ZeroOdol';
+import {short007DiskonAkhirTahun} from './data/short007DiskonAkhirTahun';
 
 const totalDurationInFrames = sampleEpisode.scenes.reduce(
   (sum, scene) => sum + Math.round(scene.durationSec * sampleEpisode.fps),
@@ -36,6 +40,26 @@ const short002DurationInFrames = short002Jogja.beats.reduce(
 
 const short003DurationInFrames = short003Jakarta.beats.reduce(
   (sum, beat) => sum + Math.round(beat.durationSec * short003Jakarta.fps),
+  0,
+);
+
+const short004DurationInFrames = short004TarifUmp.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short004TarifUmp.fps),
+  0,
+);
+
+const short005DurationInFrames = short005BtsPaylater.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short005BtsPaylater.fps),
+  0,
+);
+
+const short006DurationInFrames = short006ZeroOdol.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short006ZeroOdol.fps),
+  0,
+);
+
+const short007DurationInFrames = short007DiskonAkhirTahun.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short007DiskonAkhirTahun.fps),
   0,
 );
 
@@ -106,6 +130,50 @@ export const RemotionRoot: React.FC = () => {
         height={short003Jakarta.height}
         defaultProps={{
           episode: short003Jakarta,
+        }}
+      />
+      <Composition
+        id="Short004TarifUmp"
+        component={ShortPuppetVideo}
+        durationInFrames={short004DurationInFrames}
+        fps={short004TarifUmp.fps}
+        width={short004TarifUmp.width}
+        height={short004TarifUmp.height}
+        defaultProps={{
+          episode: short004TarifUmp,
+        }}
+      />
+      <Composition
+        id="Short005BtsPaylater"
+        component={ShortPuppetVideo}
+        durationInFrames={short005DurationInFrames}
+        fps={short005BtsPaylater.fps}
+        width={short005BtsPaylater.width}
+        height={short005BtsPaylater.height}
+        defaultProps={{
+          episode: short005BtsPaylater,
+        }}
+      />
+      <Composition
+        id="Short006ZeroOdol"
+        component={ShortPuppetVideo}
+        durationInFrames={short006DurationInFrames}
+        fps={short006ZeroOdol.fps}
+        width={short006ZeroOdol.width}
+        height={short006ZeroOdol.height}
+        defaultProps={{
+          episode: short006ZeroOdol,
+        }}
+      />
+      <Composition
+        id="Short007DiskonAkhirTahun"
+        component={ShortPuppetVideo}
+        durationInFrames={short007DurationInFrames}
+        fps={short007DiskonAkhirTahun.fps}
+        width={short007DiskonAkhirTahun.width}
+        height={short007DiskonAkhirTahun.height}
+        defaultProps={{
+          episode: short007DiskonAkhirTahun,
         }}
       />
     </>

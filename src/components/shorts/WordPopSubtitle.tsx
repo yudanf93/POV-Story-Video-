@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   continueRender,
   delayRender,
@@ -8,6 +8,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {distributeWordsTiming, parseSrt, type CaptionWord} from '../../utils/parseSrt';
+import {fetchSrtText, getCachedSrtText} from '../../utils/srtLoader';
 
 const DEFAULT_HIGHLIGHTS = new Set([
   'HOAX',
@@ -33,7 +34,10 @@ const DEFAULT_HIGHLIGHTS = new Set([
 ]);
 
 function normalizeWord(word: string): string {
-  return word.toUpperCase().replace(/[^A-Z0-9%]/g, '');
+  return word
+    .toUpperCase()
+    .replace(/[^A-Z0-9%.,]/g, '')
+    .replace(/(^|[^\d])[.,]+|[.,]+(?=$|[^\d])/g, '$1');
 }
 
 function isHighlighted(word: string, extraSet: Set<string>): boolean {
@@ -65,7 +69,10 @@ const WordPopDisplay: React.FC<WordPopDisplayProps> = ({
     config: {damping: 12, stiffness: 320, mass: 0.55},
   });
 
-  const displayText = word.replace(/[.,;:—–"()]/g, '').toUpperCase();
+  const displayText = word
+    .replace(/[;:—–"()]/g, '')
+    .replace(/(^|[^\d])[.,]+|[.,]+(?=$|[^\d])/g, '$1')
+    .toUpperCase();
   if (!displayText) return null;
 
   const highlight = isHighlighted(displayText, extraHighlights);
@@ -118,6 +125,20 @@ interface WordPopSubtitleProps {
  * Always splits SRT cues into individual words using distributeWordsTiming()
  * so each word pops cleanly on its own beat with no background box.
  */
+function expandSrtToWords(raw: string): CaptionWord[] {
+  const cues = parseSrt(raw);
+  const expanded: CaptionWord[] = [];
+  for (const cue of cues) {
+    const split = cue.text.trim().split(/\s+/).filter(Boolean);
+    if (split.length <= 1) {
+      expanded.push({text: cue.text, startMs: cue.startMs, endMs: cue.endMs});
+    } else {
+      expanded.push(...distributeWordsTiming(cue.text, cue.startMs, cue.endMs));
+    }
+  }
+  return expanded;
+}
+
 export const WordPopSubtitle: React.FC<WordPopSubtitleProps> = ({
   srtPath,
   fallbackText,
@@ -126,8 +147,18 @@ export const WordPopSubtitle: React.FC<WordPopSubtitleProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const [words, setWords] = useState<CaptionWord[] | null>(srtPath ? null : []);
-  const [handle] = useState(() => (srtPath ? delayRender('Loading Shorts SRT') : null));
+  const resolvedUrl = srtPath ? staticFile(srtPath) : null;
+  const cachedRaw = resolvedUrl ? getCachedSrtText(resolvedUrl) : null;
+
+  const [words, setWords] = useState<CaptionWord[] | null>(() => {
+    if (!resolvedUrl) return [];
+    if (cachedRaw !== null) return expandSrtToWords(cachedRaw);
+    return null;
+  });
+  const [handle] = useState<number | null>(() =>
+    resolvedUrl && cachedRaw === null ? delayRender('Loading Shorts SRT') : null,
+  );
+  const clearedRef = useRef(false);
 
   const extraSet = useMemo(
     () => new Set((highlightWords ?? []).map((w) => normalizeWord(w))),
@@ -135,37 +166,45 @@ export const WordPopSubtitle: React.FC<WordPopSubtitleProps> = ({
   );
 
   useEffect(() => {
-    if (!srtPath) return;
+    const done = () => {
+      if (handle !== null && !clearedRef.current) {
+        clearedRef.current = true;
+        continueRender(handle);
+      }
+    };
+
+    if (!resolvedUrl) {
+      done();
+      return;
+    }
+
+    const hit = getCachedSrtText(resolvedUrl);
+    if (hit !== null) {
+      setWords(expandSrtToWords(hit));
+      done();
+      return;
+    }
+
     let cancelled = false;
-    fetch(staticFile(srtPath))
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.text();
-      })
+    fetchSrtText(resolvedUrl)
       .then((raw) => {
-        if (cancelled) return;
-        const cues = parseSrt(raw);
-        const expanded: CaptionWord[] = [];
-        for (const cue of cues) {
-          const split = cue.text.trim().split(/\s+/).filter(Boolean);
-          if (split.length <= 1) {
-            expanded.push({text: cue.text, startMs: cue.startMs, endMs: cue.endMs});
-          } else {
-            expanded.push(...distributeWordsTiming(cue.text, cue.startMs, cue.endMs));
-          }
+        if (!cancelled) {
+          setWords(expandSrtToWords(raw));
         }
-        setWords(expanded);
-        if (handle !== null) continueRender(handle);
       })
       .catch(() => {
-        if (cancelled) return;
-        setWords([]);
-        if (handle !== null) continueRender(handle);
+        if (!cancelled) {
+          setWords([]);
+        }
+      })
+      .finally(() => {
+        done();
       });
+
     return () => {
       cancelled = true;
     };
-  }, [srtPath, handle]);
+  }, [resolvedUrl, handle]);
 
   const activeList = useMemo(() => {
     if (words && words.length > 0) return words;

@@ -36,5 +36,11 @@ Gunakan heading markdown `## [...]` agar otomatis diabaikan oleh skrip TTS (`gen
 
 ## Penanda untuk Pipeline
 - Tandai setiap bagian utama dengan `## [1. HOOK – Fenomena]`, `## [2. OPENING]`, `## [3. ISI – Penjelasan Fenomena]`, `## [4. KESIMPULAN]`, dan `## [5. CLOSING]` agar mudah dipetakan ke `storyboard.json` dan `chapter` di Remotion.
-- Catat fakta/angka penting untuk dijadikan `financeCard`, `comparisonChart`, `callout`, dan ringkasan 3 poin pada `EndCard`.
+- Catat fakta/angka penting beserta **sumber resminya** untuk dijadikan `financeCard`, `comparisonChart`, `callout`, label `source`, dan ringkasan 3 poin pada `EndCard`.
 - Pastikan ejaan naskah bersih sesuai KBBI (karena `script-clean.txt` menjadi rujukan `scripts/align-srt-kbbi.py`).
+
+## Panduan Ejaan Ramah ElevenLabs (`script-clean.txt`)
+- Tulis **`5.000 rupiah`** (bukan `Rp5.000`), **`persen`** (bukan `%`), dan **`juta` / `triliun`** secara utuh agar pelafalan ElevenLabs natural.
+- Tambahkan tanda koma sebelum nama brand di akhir (`subscribe, Info Mas Budi!`) agar tidak terdengar menyambung terburu-buru.
+- Kartu visual di Remotion tetap memakai format ringkas & *punchy* (`Rp5.000`, `24,9%`, `Rp2,8 T`).
+- Lampirkan catatan sumber singkat di bagian bawah `script.md` (tidak dimasukkan ke `script-clean.txt`).

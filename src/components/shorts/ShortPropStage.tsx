@@ -1,13 +1,703 @@
 import React from 'react';
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import type {ShortBeat} from '../../types';
+import type {ShortBeat, ShortObjectIcon} from '../../types';
 import {LandmarkIcon} from './LandmarkIcons';
+import {ObjectIconRow} from './ObjectIcons';
+import {TransportIconRow} from './TransportIcons';
+import {
+  detectBeatTrend,
+  detectObjectIcons,
+  type DetectedTrend,
+} from '../../utils/shortVisualRules';
 
 interface ShortPropStageProps {
   beat: ShortBeat;
 }
 
 const OUTLINE = '#0f172a';
+
+const TREND_PALETTE = {
+  green: {
+    main: '#16a34a',
+    bar: '#22c55e',
+    barLight: '#86efac',
+    area: 'rgba(34, 197, 94, 0.22)',
+    pillBg: '#dcfce7',
+    pillText: '#14532d',
+  },
+  red: {
+    main: '#dc2626',
+    bar: '#ef4444',
+    barLight: '#fca5a5',
+    area: 'rgba(239, 68, 68, 0.22)',
+    pillBg: '#fee2e2',
+    pillText: '#7f1d1d',
+  },
+} as const;
+
+const MiniTrendPill: React.FC<{trend: DetectedTrend}> = ({trend}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const pal = TREND_PALETTE[trend.color];
+  const isUp = trend.direction === 'up';
+  const progress = interpolate(frame, [4, 22], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const pop = spring({
+    frame: Math.max(0, frame - 3),
+    fps,
+    config: {damping: 12, stiffness: 220},
+  });
+  const pathLen = 78;
+
+  return (
+    <div
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 10,
+        backgroundColor: pal.pillBg,
+        color: pal.pillText,
+        border: `5px solid ${OUTLINE}`,
+        boxShadow: `0 6px 0 ${OUTLINE}`,
+        borderRadius: 999,
+        padding: '8px 22px',
+        transform: `scale(${pop})`,
+        marginTop: 14,
+      }}
+    >
+      <svg width={56} height={28} viewBox="0 0 56 28" style={{display: 'block'}}>
+        <path
+          d={isUp ? 'M4 23 L19 16 L32 18 L50 5' : 'M4 5 L19 13 L32 10 L50 23'}
+          fill="none"
+          stroke={pal.main}
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={pathLen}
+          strokeDashoffset={pathLen * (1 - progress)}
+        />
+        {progress > 0.72 ? (
+          <polygon
+            points={isUp ? '53,3 42,4 49,13' : '53,25 42,24 49,15'}
+            fill={pal.main}
+          />
+        ) : null}
+      </svg>
+      <span
+        style={{
+          fontSize: 26,
+          fontWeight: 900,
+          letterSpacing: 1,
+          fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+        }}
+      >
+        {isUp ? '↗ NAIK' : '↘ TURUN'}
+      </span>
+    </div>
+  );
+};
+
+const TrendChartCard: React.FC<{
+  beat: ShortBeat;
+  trend: DetectedTrend;
+  objectIcons: ShortObjectIcon[];
+}> = ({beat, trend, objectIcons}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const pal = TREND_PALETTE[trend.color];
+  const isUp = trend.direction === 'up';
+
+  const barHeights = isUp ? [40, 68, 98, 134, 170] : [170, 136, 102, 70, 42];
+  const barX = [90, 225, 360, 495, 630];
+  const baseY = 192;
+
+  const linePoints = barX.map((cx, i) => {
+    const prog = spring({
+      frame: Math.max(0, frame - i * 3),
+      fps,
+      config: {damping: 12, stiffness: 180},
+    });
+    const h = barHeights[i] * Math.min(1.06, prog);
+    return {x: cx, y: baseY - h, h};
+  });
+
+  const polylinePts = linePoints.map((p) => `${p.x},${p.y}`).join(' ');
+  const lineProg = interpolate(frame, [4, 24], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const totalLen = 740;
+  const lastPt = linePoints[linePoints.length - 1];
+  const firstPt = linePoints[0];
+  const areaD = `M${firstPt.x},${baseY} ${linePoints.map((p) => `L${p.x},${p.y}`).join(' ')} L${lastPt.x},${baseY} Z`;
+
+  return (
+    <div
+      style={{
+        backgroundColor: '#ffffff',
+        border: `9px solid ${OUTLINE}`,
+        boxShadow: `0 14px 0 ${OUTLINE}`,
+        borderRadius: 34,
+        padding: '22px 34px 24px',
+        width: '100%',
+        maxWidth: 880,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 12,
+        boxSizing: 'border-box',
+      }}
+    >
+      {/* Card Header */}
+      <div
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 14,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start'}}>
+          <div
+            style={{
+              fontSize: 26,
+              fontWeight: 900,
+              color: '#475569',
+              letterSpacing: 1.5,
+              textTransform: 'uppercase',
+              fontFamily: 'system-ui, sans-serif',
+            }}
+          >
+            {beat.leftLabel ?? (isUp ? 'TREN KENAIKAN' : 'TREN PENURUNAN')}
+          </div>
+          {beat.leftValue ? (
+            <div
+              style={{
+                fontSize: beat.leftValue.length > 8 ? 54 : 66,
+                fontWeight: 900,
+                color: pal.main,
+                lineHeight: 1.02,
+                fontFamily: 'system-ui, sans-serif',
+              }}
+            >
+              {beat.leftValue}
+            </div>
+          ) : null}
+        </div>
+        <div
+          style={{
+            backgroundColor: pal.pillBg,
+            color: pal.pillText,
+            border: `5px solid ${OUTLINE}`,
+            borderRadius: 999,
+            padding: '8px 22px',
+            fontSize: 28,
+            fontWeight: 900,
+            letterSpacing: 1,
+            fontFamily: 'system-ui, sans-serif',
+            transform: `scale(${1 + Math.sin(t * 7) * 0.04})`,
+          }}
+        >
+          {isUp ? '↗ NAIK' : '↘ TURUN'}
+        </div>
+      </div>
+
+      {/* Animated SVG Bar + Trend Line Chart */}
+      <svg
+        width="100%"
+        height={215}
+        viewBox="0 0 740 212"
+        style={{display: 'block', overflow: 'visible'}}
+      >
+        {/* Dashed grid lines */}
+        {[40, 92, 144, 192].map((gy, idx) => (
+          <line
+            key={gy}
+            x1={26}
+            y1={gy}
+            x2={714}
+            y2={gy}
+            stroke={idx === 3 ? OUTLINE : '#cbd5e1'}
+            strokeWidth={idx === 3 ? 5 : 3}
+            strokeDasharray={idx === 3 ? undefined : '10 10'}
+          />
+        ))}
+
+        {/* Soft gradient area under line */}
+        <path d={areaD} fill={pal.area} opacity={lineProg} />
+
+        {/* Growing bars */}
+        {linePoints.map((p, i) => (
+          <rect
+            key={i}
+            x={p.x - 30}
+            y={p.y}
+            width={60}
+            height={Math.max(4, baseY - p.y)}
+            rx={10}
+            fill={i === linePoints.length - 1 ? pal.main : pal.barLight}
+            stroke={OUTLINE}
+            strokeWidth={4.5}
+          />
+        ))}
+
+        {/* Progressive trend line */}
+        <polyline
+          points={polylinePts}
+          fill="none"
+          stroke={OUTLINE}
+          strokeWidth={14}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={totalLen}
+          strokeDashoffset={totalLen * (1 - lineProg)}
+        />
+        <polyline
+          points={polylinePts}
+          fill="none"
+          stroke={pal.bar}
+          strokeWidth={8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={totalLen}
+          strokeDashoffset={totalLen * (1 - lineProg)}
+        />
+
+        {/* Nodes + pulsing arrow at tip */}
+        {linePoints.map((p, i) => (
+          <circle
+            key={`n-${i}`}
+            cx={p.x}
+            cy={p.y}
+            r={i === linePoints.length - 1 ? 11 : 7}
+            fill="#ffffff"
+            stroke={OUTLINE}
+            strokeWidth={4}
+            opacity={lineProg > i / linePoints.length ? 1 : 0}
+          />
+        ))}
+        {lineProg > 0.8 ? (
+          <g transform={`translate(${lastPt.x + 12} ${lastPt.y + (isUp ? -3 : 3)}) rotate(${isUp ? -14 : 14}) scale(${1 + Math.sin(t * 8) * 0.08})`}>
+            <polygon
+              points="26,0 -8,-14 -8,14"
+              fill={pal.main}
+              stroke={OUTLINE}
+              strokeWidth={4}
+              strokeLinejoin="round"
+            />
+          </g>
+        ) : null}
+      </svg>
+
+      {/* Footer: Transport Icons, Object Icons, or Right Label Pill */}
+      {beat.transportIcons?.length ? (
+        <div style={{marginTop: 4}}>
+          <TransportIconRow
+            icons={beat.transportIcons}
+            size="sm"
+            showConnector={beat.transportIcons.length > 1}
+          />
+        </div>
+      ) : objectIcons.length ? (
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 2}}>
+          <ObjectIconRow icons={objectIcons} size="sm" />
+          {beat.rightLabel ? (
+            <div
+              style={{
+                backgroundColor: '#fde047',
+                border: `4px solid ${OUTLINE}`,
+                borderRadius: 999,
+                padding: '4px 18px',
+                fontSize: 21,
+                fontWeight: 900,
+                color: OUTLINE,
+                fontFamily: 'system-ui, sans-serif',
+                textAlign: 'center',
+              }}
+            >
+              {beat.rightLabel}
+            </div>
+          ) : null}
+        </div>
+      ) : beat.rightLabel ? (
+        <div
+          style={{
+            backgroundColor: '#fde047',
+            border: `4px solid ${OUTLINE}`,
+            borderRadius: 999,
+            padding: '7px 24px',
+            fontSize: 25,
+            fontWeight: 900,
+            color: OUTLINE,
+            fontFamily: 'system-ui, sans-serif',
+            textAlign: 'center',
+          }}
+        >
+          {beat.rightLabel}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const DiscountBurstCard: React.FC<{beat: ShortBeat}> = ({beat}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const pop = spring({
+    frame: Math.max(0, frame - 2),
+    fps,
+    config: {damping: 10, stiffness: 220},
+  });
+  const valueText = beat.leftValue ?? 'UP TO 80%';
+  const pulseScale = 1 + Math.sin(t * 7.5) * 0.045;
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        background: 'linear-gradient(135deg, #fef08a 0%, #fde047 52%, #fb923c 100%)',
+        border: `9px solid ${OUTLINE}`,
+        boxShadow: `0 14px 0 ${OUTLINE}`,
+        borderRadius: 34,
+        padding: '24px 40px 26px',
+        width: '100%',
+        maxWidth: 880,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 12,
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        transform: `scale(${pop})`,
+      }}
+    >
+      {/* Subtle rotating comic starburst in background */}
+      <svg
+        width={420}
+        height={420}
+        viewBox="-210 -210 420 420"
+        style={{
+          position: 'absolute',
+          top: -70,
+          right: -95,
+          opacity: 0.28,
+          transform: `rotate(${t * 18}deg)`,
+          pointerEvents: 'none',
+        }}
+      >
+        <polygon
+          points="0,-190 32,-68 156,-116 74,-4 180,68 48,54 20,185 -34,62 -164,106 -76,4 -178,-78 -48,-62"
+          fill="#dc2626"
+        />
+      </svg>
+
+      <div style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 28, width: '100%'}}>
+        {/* Animated swinging discount tag */}
+        <svg
+          width={142}
+          height={128}
+          viewBox="0 0 150 130"
+          style={{
+            flexShrink: 0,
+            transform: `rotate(${Math.sin(t * 4.5) * 7 - 8}deg)`,
+            transformOrigin: '75% 25%',
+          }}
+        >
+          <path
+            d="M12 24 H98 L138 65 L98 106 H12 Z"
+            fill="#dc2626"
+            stroke={OUTLINE}
+            strokeWidth={9}
+            strokeLinejoin="round"
+          />
+          <circle cx={108} cy={65} r={11} fill="#fef08a" stroke={OUTLINE} strokeWidth={6} />
+          <text
+            x={54}
+            y={82}
+            textAnchor="middle"
+            fontSize={52}
+            fontWeight={900}
+            fill="#ffffff"
+            fontFamily="system-ui, sans-serif"
+          >
+            %
+          </text>
+        </svg>
+
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+          <div
+            style={{
+              backgroundColor: '#dc2626',
+              color: '#ffffff',
+              border: `4px solid ${OUTLINE}`,
+              borderRadius: 999,
+              padding: '5px 20px',
+              fontSize: 22,
+              fontWeight: 900,
+              letterSpacing: 1.5,
+              textTransform: 'uppercase',
+              fontFamily: 'system-ui, sans-serif',
+            }}
+          >
+            {beat.leftLabel ?? 'POTONGAN SPESIAL'}
+          </div>
+          <div
+            style={{
+              fontSize: valueText.length > 7 ? 74 : 92,
+              fontWeight: 900,
+              color: OUTLINE,
+              lineHeight: 1.05,
+              marginTop: 6,
+              fontFamily: 'system-ui, sans-serif',
+              textAlign: 'center',
+              transform: `scale(${pulseScale})`,
+            }}
+          >
+            {valueText}
+          </div>
+        </div>
+
+        {/* Floating mini % coin */}
+        <div
+          style={{
+            position: 'absolute',
+            top: -8,
+            right: -6,
+            width: 62,
+            height: 62,
+            borderRadius: '50%',
+            backgroundColor: '#22c55e',
+            color: '#ffffff',
+            border: `5px solid ${OUTLINE}`,
+            boxShadow: `0 5px 0 ${OUTLINE}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 30,
+            fontWeight: 900,
+            fontFamily: 'system-ui, sans-serif',
+            transform: `translateY(${Math.sin(t * 6) * 6}px)`,
+          }}
+        >
+          %
+        </div>
+      </div>
+
+      {beat.rightLabel ? (
+        <div
+          style={{
+            position: 'relative',
+            backgroundColor: '#ffffff',
+            color: '#b91c1c',
+            border: `5px solid ${OUTLINE}`,
+            borderRadius: 999,
+            padding: '7px 26px',
+            fontSize: 25,
+            fontWeight: 900,
+            letterSpacing: 0.6,
+            fontFamily: 'system-ui, sans-serif',
+            textAlign: 'center',
+          }}
+        >
+          {beat.rightLabel}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const CulinaryFeastCard: React.FC<{beat: ShortBeat}> = ({beat}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const pop = spring({
+    frame: Math.max(0, frame - 2),
+    fps,
+    config: {damping: 12, stiffness: 200},
+  });
+  const lift = Math.sin(t * 4) * 5;
+
+  return (
+    <div
+      style={{
+        backgroundColor: '#fffbeb',
+        border: `9px solid ${OUTLINE}`,
+        boxShadow: `0 14px 0 ${OUTLINE}`,
+        borderRadius: 34,
+        padding: '20px 36px 24px',
+        width: '100%',
+        maxWidth: 880,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 10,
+        boxSizing: 'border-box',
+        transform: `scale(${pop})`,
+      }}
+    >
+      {(beat.spotNumber || beat.spotTag) ? (
+        <div style={{display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', justifyContent: 'center'}}>
+          {beat.spotNumber ? (
+            <div
+              style={{
+                backgroundColor: '#dc2626',
+                color: '#ffffff',
+                border: `5px solid ${OUTLINE}`,
+                borderRadius: '50%',
+                width: 64,
+                height: 64,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 30,
+                fontWeight: 900,
+                fontFamily: 'system-ui, sans-serif',
+                flexShrink: 0,
+              }}
+            >
+              {beat.spotNumber}
+            </div>
+          ) : null}
+          {beat.spotTag ? (
+            <div
+              style={{
+                backgroundColor: '#fde047',
+                color: OUTLINE,
+                border: `5px solid ${OUTLINE}`,
+                borderRadius: 999,
+                padding: '6px 22px',
+                fontSize: 25,
+                fontWeight: 900,
+                letterSpacing: 1,
+                textTransform: 'uppercase',
+                fontFamily: 'system-ui, sans-serif',
+              }}
+            >
+              {beat.spotTag}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Wide animated culinary illustration: steaming noodle bowl + chopsticks + crispy chicken + iced drink */}
+      <svg width={480} height={210} viewBox="0 0 480 210" style={{display: 'block'}}>
+        {/* Golden warm plate glow */}
+        <ellipse cx={240} cy={176} rx={210} ry={22} fill="#fed7aa" />
+
+        {/* Rising steam lines */}
+        {[196, 224, 252, 280].map((sx, i) => {
+          const shift = (t * 26 + i * 11) % 24;
+          return (
+            <path
+              key={sx}
+              d={`M${sx} ${76 - shift} Q${sx - 8} ${60 - shift} ${sx} ${44 - shift}`}
+              fill="none"
+              stroke="#fb923c"
+              strokeWidth={6}
+              strokeLinecap="round"
+              opacity={interpolate(shift, [0, 12, 24], [0.25, 0.9, 0.15])}
+            />
+          );
+        })}
+
+        {/* Fried Chicken Drumstick (Left) */}
+        <g transform={`translate(92 ${128 + Math.sin(t * 4.5 + 1) * 3}) rotate(-18)`}>
+          <rect x={-10} y={14} width={20} height={34} rx={8} fill="#fef3c7" stroke={OUTLINE} strokeWidth={5} />
+          <circle cx={-9} cy={46} r={9} fill="#fef3c7" stroke={OUTLINE} strokeWidth={4.5} />
+          <circle cx={9} cy={46} r={9} fill="#fef3c7" stroke={OUTLINE} strokeWidth={4.5} />
+          <ellipse cx={0} cy={0} rx={34} ry={40} fill="#ea580c" stroke={OUTLINE} strokeWidth={6} />
+          <circle cx={-12} cy={-14} r={8} fill="#fdba74" opacity={0.85} />
+        </g>
+
+        {/* Iced Drink Cup (Right) */}
+        <g transform={`translate(390 ${122 + Math.sin(t * 3.8 + 2) * 3})`}>
+          <line x1={12} y1={-48} x2={26} y2={-78} stroke="#ef4444" strokeWidth={8} strokeLinecap="round" />
+          <polygon points="-32,-38 32,-38 24,48 -24,48" fill="#38bdf8" stroke={OUTLINE} strokeWidth={6} strokeLinejoin="round" />
+          <rect x={-36} y={-48} width={72} height={14} rx={6} fill="#ffffff" stroke={OUTLINE} strokeWidth={5} />
+          <rect x={-16} y={-20} width={14} height={14} rx={3} fill="#e0f2fe" stroke={OUTLINE} strokeWidth={2.5} />
+          <rect x={4} y={-4} width={14} height={14} rx={3} fill="#e0f2fe" stroke={OUTLINE} strokeWidth={2.5} />
+        </g>
+
+        {/* Steaming Noodle / Udon Bowl (Center) */}
+        <g>
+          {/* Chopsticks lifting golden noodles */}
+          <g transform={`translate(0 ${lift})`}>
+            <path d="M214 96 V58 M230 98 V56 M246 96 V60" stroke="#facc15" strokeWidth={8} strokeLinecap="round" />
+            <line x1={194} y1={60} x2={316} y2={42} stroke="#78350f" strokeWidth={9} strokeLinecap="round" />
+            <line x1={196} y1={72} x2={318} y2={58} stroke="#92400e" strokeWidth={7} strokeLinecap="round" />
+          </g>
+          {/* Broth & toppings */}
+          <ellipse cx={240} cy={104} rx={86} ry={22} fill="#fde047" stroke={OUTLINE} strokeWidth={6} />
+          <ellipse cx={216} cy={102} rx={18} ry={10} fill="#ffffff" stroke={OUTLINE} strokeWidth={3} />
+          <circle cx={216} cy={102} r={6} fill="#f59e0b" />
+          <rect x={252} y={92} width={22} height={14} rx={4} fill="#22c55e" stroke={OUTLINE} strokeWidth={3} />
+          {/* Red ramen bowl */}
+          <path d="M154 104 C154 178 326 178 326 104 Z" fill="#dc2626" stroke={OUTLINE} strokeWidth={7} strokeLinejoin="round" />
+          <path d="M174 128 H306" stroke="#fde047" strokeWidth={5} strokeLinecap="round" opacity={0.85} />
+          <rect x={204} y={162} width={72} height={15} rx={5} fill="#7f1d1d" stroke={OUTLINE} strokeWidth={5} />
+        </g>
+
+        {/* Sparkles */}
+        {[
+          [148, 42, 0],
+          [342, 48, 1.5],
+          [440, 74, 2.8],
+        ].map(([sx, sy, ph], i) => (
+          <circle
+            key={i}
+            cx={sx}
+            cy={sy}
+            r={7}
+            fill="#facc15"
+            stroke={OUTLINE}
+            strokeWidth={2.5}
+            opacity={0.45 + 0.55 * Math.sin(t * 6 + ph)}
+          />
+        ))}
+      </svg>
+
+      {beat.leftValue ? (
+        <div
+          style={{
+            fontSize: beat.leftValue.length > 13 ? 48 : 58,
+            fontWeight: 900,
+            color: '#b91c1c',
+            lineHeight: 1.05,
+            textTransform: 'uppercase',
+            fontFamily: 'system-ui, sans-serif',
+            textAlign: 'center',
+          }}
+        >
+          {beat.leftValue}
+        </div>
+      ) : null}
+
+      {beat.leftLabel ? (
+        <div
+          style={{
+            backgroundColor: '#fee2e2',
+            color: '#7f1d1d',
+            border: `4px solid ${OUTLINE}`,
+            borderRadius: 999,
+            padding: '7px 24px',
+            fontSize: 26,
+            fontWeight: 800,
+            textAlign: 'center',
+            fontFamily: 'system-ui, sans-serif',
+          }}
+        >
+          {beat.leftLabel}
+        </div>
+      ) : null}
+    </div>
+  );
+};
 
 const HeadlineBanner: React.FC<{text: string; sublabel?: string; bg?: string; color?: string}> = ({
   text,
@@ -90,7 +780,43 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
   const floatY = Math.sin(t * 3.2) * 8;
   const prop = beat.prop ?? 'none';
 
-  if (prop === 'none' && !beat.headline) {
+  const effectiveTrend: DetectedTrend | null =
+    beat.trend === 'none'
+      ? null
+      : beat.trend === 'up' || beat.trend === 'down'
+        ? {
+            direction: beat.trend,
+            color: beat.trendColor ?? (beat.trend === 'up' ? 'green' : 'red'),
+          }
+        : detectBeatTrend(beat.narration);
+
+  const OBJECT_EXCLUDED_PROPS = new Set([
+    'cta-card',
+    'sun-earth',
+    'thermometer',
+    'meteor',
+    'venus-star',
+    'myth-bust',
+    'fireworks-burst',
+    'discount-burst',
+    'culinary-feast',
+  ]);
+  const effectiveObjectIcons: ShortObjectIcon[] =
+    beat.landmark || beat.transportIcons?.length
+      ? []
+      : beat.objectIcons !== undefined
+        ? beat.objectIcons
+        : OBJECT_EXCLUDED_PROPS.has(prop)
+          ? []
+          : detectObjectIcons(beat.narration, 2);
+
+  if (
+    prop === 'none' &&
+    !beat.headline &&
+    !effectiveTrend &&
+    !beat.transportIcons?.length &&
+    !effectiveObjectIcons.length
+  ) {
     return null;
   }
 
@@ -132,6 +858,7 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
           flex: 1,
           width: '100%',
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           transform: `scale(${enter}) translateY(${floatY}px)`,
@@ -380,6 +1107,29 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
           </div>
         )}
 
+        {/* TREND CHART (Animated rising/falling bar + line chart) */}
+        {prop === 'trend-chart' && (
+          <TrendChartCard
+            beat={beat}
+            trend={effectiveTrend ?? {direction: 'up', color: beat.trendColor ?? 'green'}}
+            objectIcons={effectiveObjectIcons}
+          />
+        )}
+
+        {/* DISCOUNT BURST (Dedicated animated discount/promo hero card) */}
+        {prop === 'discount-burst' && <DiscountBurstCard beat={beat} />}
+
+        {/* CULINARY FEAST (Dedicated animated culinary hero card) */}
+        {prop === 'culinary-feast' && <CulinaryFeastCard beat={beat} />}
+
+        {/* Standalone object icons when prop is 'none' */}
+        {prop === 'none' && effectiveObjectIcons.length > 0 && (
+          <ObjectIconRow
+            icons={effectiveObjectIcons}
+            size={effectiveObjectIcons.length === 1 ? 'lg' : 'md'}
+          />
+        )}
+
         {/* BIG STAT CARD */}
         {prop === 'stat-big' && (
           <div
@@ -435,6 +1185,19 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
                 {beat.rightLabel}
               </div>
             ) : null}
+            {beat.transportIcons?.length ? (
+              <div style={{marginTop: 18}}>
+                <TransportIconRow
+                  icons={beat.transportIcons}
+                  size="sm"
+                  showConnector={beat.transportIcons.length > 1}
+                />
+              </div>
+            ) : effectiveObjectIcons.length ? (
+              <div style={{marginTop: 18}}>
+                <ObjectIconRow icons={effectiveObjectIcons} size="sm" />
+              </div>
+            ) : null}
           </div>
         )}
 
@@ -443,81 +1206,100 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
           <div
             style={{
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              justifyContent: 'center',
-              gap: 24,
+              gap: 20,
               width: '100%',
             }}
           >
             <div
               style={{
-                flex: 1,
-                maxWidth: 390,
-                backgroundColor: '#fef3c7',
-                border: `8px solid ${OUTLINE}`,
-                boxShadow: `0 12px 0 ${OUTLINE}`,
-                borderRadius: 28,
-                padding: '28px 22px',
-                textAlign: 'center',
-              }}
-            >
-              <div style={{fontSize: 28, fontWeight: 900, color: '#b45309', fontFamily: 'system-ui, sans-serif'}}>
-                {beat.leftLabel ?? 'TERDEKAT'}
-              </div>
-              <div style={{fontSize: (beat.leftValue ?? '').length > 7 ? 42 : 56, fontWeight: 900, color: '#0f172a', marginTop: 8, fontFamily: 'system-ui, sans-serif'}}>
-                {beat.leftValue ?? '147,1 JT'}
-              </div>
-              {beat.leftUnit ? (
-                <div style={{fontSize: 24, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
-                  {beat.leftUnit}
-                </div>
-              ) : null}
-            </div>
-
-            <div
-              style={{
-                backgroundColor: '#ef4444',
-                color: '#ffffff',
-                border: `7px solid ${OUTLINE}`,
-                width: 88,
-                height: 88,
-                borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: 34,
-                fontWeight: 900,
-                fontFamily: 'system-ui, sans-serif',
-                flexShrink: 0,
+                gap: 24,
+                width: '100%',
               }}
             >
-              VS
-            </div>
-
-            <div
-              style={{
-                flex: 1,
-                maxWidth: 390,
-                backgroundColor: '#dbeafe',
-                border: `8px solid ${OUTLINE}`,
-                boxShadow: `0 12px 0 ${OUTLINE}`,
-                borderRadius: 28,
-                padding: '28px 22px',
-                textAlign: 'center',
-              }}
-            >
-              <div style={{fontSize: 28, fontWeight: 900, color: '#1d4ed8', fontFamily: 'system-ui, sans-serif'}}>
-                {beat.rightLabel ?? 'TERJAUH'}
-              </div>
-              <div style={{fontSize: (beat.rightValue ?? '').length > 7 ? 42 : 56, fontWeight: 900, color: '#0f172a', marginTop: 8, fontFamily: 'system-ui, sans-serif'}}>
-                {beat.rightValue ?? '152,1 JT'}
-              </div>
-              {beat.rightUnit ? (
-                <div style={{fontSize: 24, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
-                  {beat.rightUnit}
+              <div
+                style={{
+                  flex: 1,
+                  maxWidth: 390,
+                  backgroundColor: '#fef3c7',
+                  border: `8px solid ${OUTLINE}`,
+                  boxShadow: `0 12px 0 ${OUTLINE}`,
+                  borderRadius: 28,
+                  padding: '28px 22px',
+                  textAlign: 'center',
+                }}
+              >
+                <div style={{fontSize: 28, fontWeight: 900, color: '#b45309', fontFamily: 'system-ui, sans-serif'}}>
+                  {beat.leftLabel ?? 'TERDEKAT'}
                 </div>
-              ) : null}
+                <div style={{fontSize: (beat.leftValue ?? '').length > 7 ? 42 : 56, fontWeight: 900, color: '#0f172a', marginTop: 8, fontFamily: 'system-ui, sans-serif'}}>
+                  {beat.leftValue ?? '147,1 JT'}
+                </div>
+                {beat.leftUnit ? (
+                  <div style={{fontSize: 24, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
+                    {beat.leftUnit}
+                  </div>
+                ) : null}
+              </div>
+
+              <div
+                style={{
+                  backgroundColor: '#ef4444',
+                  color: '#ffffff',
+                  border: `7px solid ${OUTLINE}`,
+                  width: 88,
+                  height: 88,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 34,
+                  fontWeight: 900,
+                  fontFamily: 'system-ui, sans-serif',
+                  flexShrink: 0,
+                }}
+              >
+                VS
+              </div>
+
+              <div
+                style={{
+                  flex: 1,
+                  maxWidth: 390,
+                  backgroundColor: '#dbeafe',
+                  border: `8px solid ${OUTLINE}`,
+                  boxShadow: `0 12px 0 ${OUTLINE}`,
+                  borderRadius: 28,
+                  padding: '28px 22px',
+                  textAlign: 'center',
+                }}
+              >
+                <div style={{fontSize: 28, fontWeight: 900, color: '#1d4ed8', fontFamily: 'system-ui, sans-serif'}}>
+                  {beat.rightLabel ?? 'TERJAUH'}
+                </div>
+                <div style={{fontSize: (beat.rightValue ?? '').length > 7 ? 42 : 56, fontWeight: 900, color: '#0f172a', marginTop: 8, fontFamily: 'system-ui, sans-serif'}}>
+                  {beat.rightValue ?? '152,1 JT'}
+                </div>
+                {beat.rightUnit ? (
+                  <div style={{fontSize: 24, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
+                    {beat.rightUnit}
+                  </div>
+                ) : null}
+              </div>
             </div>
+            {beat.transportIcons?.length ? (
+              <TransportIconRow
+                icons={beat.transportIcons}
+                size="sm"
+                showConnector={beat.transportIcons.length > 1}
+              />
+            ) : effectiveObjectIcons.length ? (
+              <ObjectIconRow icons={effectiveObjectIcons} size="sm" />
+            ) : null}
           </div>
         )}
 
@@ -611,39 +1393,80 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
 
         {/* WARNING BADGE */}
         {prop === 'warning-badge' && (
-          <svg width={340} height={320} viewBox="0 0 340 320">
-            <polygon
-              points="170,22 320,288 20,288"
-              fill="#facc15"
-              stroke={OUTLINE}
-              strokeWidth={14}
-              strokeLinejoin="round"
-            />
-            <rect x={152} y={108} width={36} height={106} rx={16} fill={OUTLINE} />
-            <circle cx={170} cy={248} r={22} fill={OUTLINE} />
-          </svg>
+          effectiveObjectIcons.length > 0 ? (
+            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22}}>
+              <svg width={210} height={200} viewBox="0 0 340 320" style={{flexShrink: 0}}>
+                <polygon
+                  points="170,22 320,288 20,288"
+                  fill="#facc15"
+                  stroke={OUTLINE}
+                  strokeWidth={14}
+                  strokeLinejoin="round"
+                />
+                <rect x={152} y={108} width={36} height={106} rx={16} fill={OUTLINE} />
+                <circle cx={170} cy={248} r={22} fill={OUTLINE} />
+              </svg>
+              <ObjectIconRow icons={effectiveObjectIcons} size="md" />
+            </div>
+          ) : (
+            <svg width={340} height={320} viewBox="0 0 340 320">
+              <polygon
+                points="170,22 320,288 20,288"
+                fill="#facc15"
+                stroke={OUTLINE}
+                strokeWidth={14}
+                strokeLinejoin="round"
+              />
+              <rect x={152} y={108} width={36} height={106} rx={16} fill={OUTLINE} />
+              <circle cx={170} cy={248} r={22} fill={OUTLINE} />
+            </svg>
+          )
         )}
 
         {/* CHECK BADGE */}
         {prop === 'check-badge' && (
-          <svg width={320} height={320} viewBox="0 0 320 320">
-            <circle
-              cx={160}
-              cy={160}
-              r={136}
-              fill="#22c55e"
-              stroke={OUTLINE}
-              strokeWidth={14}
-            />
-            <path
-              d="M94 166 L140 212 L228 112"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth={28}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          effectiveObjectIcons.length > 0 ? (
+            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22}}>
+              <svg width={200} height={200} viewBox="0 0 320 320" style={{flexShrink: 0}}>
+                <circle
+                  cx={160}
+                  cy={160}
+                  r={136}
+                  fill="#22c55e"
+                  stroke={OUTLINE}
+                  strokeWidth={14}
+                />
+                <path
+                  d="M94 166 L140 212 L228 112"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth={28}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <ObjectIconRow icons={effectiveObjectIcons} size="md" />
+            </div>
+          ) : (
+            <svg width={320} height={320} viewBox="0 0 320 320">
+              <circle
+                cx={160}
+                cy={160}
+                r={136}
+                fill="#22c55e"
+                stroke={OUTLINE}
+                strokeWidth={14}
+              />
+              <path
+                d="M94 166 L140 212 L228 112"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={28}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )
         )}
 
         {/* FIREWORKS BURST BADGE (NYE countdown / opener) */}
@@ -761,6 +1584,19 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
             {beat.landmark ? (
               <LandmarkIcon name={beat.landmark} width={330} height={220} />
             ) : null}
+            {!beat.landmark && beat.transportIcons?.length ? (
+              <TransportIconRow
+                icons={beat.transportIcons}
+                size={beat.transportIcons.length === 1 ? 'lg' : 'md'}
+                showConnector={beat.transportIcons.length > 1}
+              />
+            ) : null}
+            {!beat.landmark && !beat.transportIcons?.length && effectiveObjectIcons.length ? (
+              <ObjectIconRow
+                icons={effectiveObjectIcons}
+                size={effectiveObjectIcons.length === 1 ? 'lg' : 'md'}
+              />
+            ) : null}
             <div
               style={{
                 fontSize: (beat.leftValue ?? '').length > 16 ? 46 : 58,
@@ -847,6 +1683,32 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
             </div>
           </div>
         )}
+        {/* Auto mini trend pill whenever narration mentions biaya/harga/tarif/gaji naik/turun */}
+        {prop !== 'trend-chart' && effectiveTrend ? (
+          <MiniTrendPill trend={effectiveTrend} />
+        ) : null}
+
+        {/* Verified official source label pill */}
+        {beat.source ? (
+          <div
+            style={{
+              marginTop: 10,
+              backgroundColor: 'rgba(15, 23, 42, 0.84)',
+              color: '#f8fafc',
+              border: '3px solid rgba(255, 255, 255, 0.35)',
+              borderRadius: 999,
+              padding: '5px 18px',
+              fontSize: 20,
+              fontWeight: 800,
+              letterSpacing: 0.4,
+              fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+              textAlign: 'center',
+              boxShadow: '0 4px 10px rgba(0, 0, 0, 0.32)',
+            }}
+          >
+            {beat.source}
+          </div>
+        ) : null}
       </div>
     </div>
   );

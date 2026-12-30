@@ -116,7 +116,9 @@ export type MasBudiPose =
   | 'shocked'
   | 'thinking'
   | 'pointing'
-  | 'happy';
+  | 'happy'
+  | 'angry'
+  | 'annoyed';
 
 export type ShortBackdropTheme =
   | 'sky-day'
@@ -137,6 +139,9 @@ export type ShortPropType =
   | 'check-badge'
   | 'vs-card'
   | 'stat-big'
+  | 'trend-chart'
+  | 'discount-burst'
+  | 'culinary-feast'
   | 'myth-bust'
   | 'fireworks-burst'
   | 'spot-card'
@@ -170,6 +175,25 @@ export type ShortLandmarkIcon =
   | 'ancol'
   | 'kota-tua';
 
+export type ShortTransportIcon = 'tj' | 'mrt' | 'lrt';
+export type ShortObjectIcon =
+  | 'truck'
+  | 'train'
+  | 'plane'
+  | 'ship'
+  | 'car-toll'
+  | 'etle-camera'
+  | 'groceries'
+  | 'money'
+  | 'paylater'
+  | 'ticket'
+  | 'hotel'
+  | 'shopping'
+  | 'food'
+  | 'discount';
+export type ShortTrendDirection = 'up' | 'down' | 'none';
+export type ShortTrendColor = 'green' | 'red';
+
 export interface ShortBeat {
   id: string;
   durationSec: number;
@@ -186,6 +210,14 @@ export interface ShortBeat {
   spotTag?: string;
   /** Optional 2D vector landmark icon for Jogja / Jakarta spots */
   landmark?: ShortLandmarkIcon;
+  /** Ikon 2D vektor transportasi Jakarta (TJ / MRT / LRT) */
+  transportIcons?: ShortTransportIcon[];
+  /** Ikon 2D vektor barang, benda, atau kendaraan (isi [] untuk mematikan auto-deteksi) */
+  objectIcons?: ShortObjectIcon[];
+  /** Arah animasi grafik naik/turun ('none' untuk menonaktifkan auto-deteksi kata kunci) */
+  trend?: ShortTrendDirection;
+  /** Warna grafik: 'green' (positif: gaji naik/biaya turun) atau 'red' (peringatan: biaya naik) */
+  trendColor?: ShortTrendColor;
   /** Optional extra data for vs-card / stat-big props */
   leftLabel?: string;
   leftValue?: string;
@@ -193,6 +225,8 @@ export interface ShortBeat {
   rightLabel?: string;
   rightValue?: string;
   rightUnit?: string;
+  /** Label sumber resmi kecil di bawah kartu (mis. "Sumber: OJK") */
+  source?: string;
   effect?: ShortEffectType;
   camera?: ShortCameraMove;
   sfx?: ShortSfxCue;

@@ -1,4 +1,19 @@
-# 05 - Aturan TTS Gratis (Edge TTS)
+# 05 - Aturan Voiceover (Default Manual ElevenLabs + Opsi Edge TTS)
+
+> **Aturan Default Proyek:** Voiceover dibuat **manual melalui ElevenLabs** oleh pengguna dan disimpan ke `public/episodes/<episode-id>/voiceover.mp3`. Agent **tidak boleh** men-generate voiceover otomatis via Edge TTS kecuali pengguna meminta secara eksplisit.
+>
+> **Trigger Otomatis `"voiceover.mp3 done"`:** Setelah pengguna menaruh `voiceover.mp3` dan bilang `"voiceover.mp3 done"`, agent otomatis menjalankan:
+> - **Untuk Shorts (`S00N`):** `python scripts/sync-short-voiceover.py --code SNNN` (transkripsi Whisper offline → align KBBI → update `durationSec` tiap beat & uncomment `voiceover`/`srt` dalam 1 perintah).
+> - **Untuk video panjang (`00N`):** `scripts/transcribe-srt.py --model base` (`HF_HUB_OFFLINE=1`) → `scripts/align-srt-kbbi.py` → sinkronisasi `durationSec` tiap shot → `scripts/verify-shot-sync.py`.
+> - Terakhir jalankan `npm run typecheck` (tanpa auto-render MP4).
+>
+> **Panduan Ejaan Ramah ElevenLabs (`script-clean.txt`):**
+> - Tulis `5.000 rupiah` (bukan `Rp5.000`), `persen` (bukan `%`), dan beri tanda koma jeda di nama brand (`subscribe, Info Mas Budi!`).
+> - Untuk angka/simbol singkat (`Rp5.000`, `24,9%`, `Rp2,8 T`), gunakan di teks kartu visual Remotion (`leftValue` / `rightLabel`), bukan di `script-clean.txt`.
+
+---
+
+## Opsi Cadangan: Edge TTS Gratis (Hanya Jika Diminta)
 
 Saat ini proyek menggunakan **Edge TTS** (gratis, tanpa API key) untuk membuat voiceover Bahasa Indonesia yang natural.
 

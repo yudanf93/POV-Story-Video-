@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
   AbsoluteFill,
   continueRender,
@@ -16,6 +16,7 @@ import {
   parseSrt,
   type CaptionCue,
 } from '../utils/parseSrt';
+import {fetchSrtText, getCachedSrtText} from '../utils/srtLoader';
 
 interface CaptionBoxProps {
   text: string;
@@ -176,34 +177,52 @@ export const SrtSubtitleTrack: React.FC<SrtSubtitleTrackProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const [cues, setCues] = useState<CaptionCue[] | null>(null);
-  const [handle] = useState(() => delayRender('Loading SRT captions'));
+  const resolvedUrl = staticFile(srtPath);
+  const cachedRaw = getCachedSrtText(resolvedUrl);
+
+  const [cues, setCues] = useState<CaptionCue[] | null>(() =>
+    cachedRaw !== null ? groupCuesIntoPhrases(parseSrt(cachedRaw)) : null,
+  );
+  const [handle] = useState<number | null>(() =>
+    cachedRaw === null ? delayRender('Loading SRT captions') : null,
+  );
+  const clearedRef = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch(staticFile(srtPath))
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        return res.text();
-      })
-      .then((raw) => {
-        if (cancelled) return;
-        const parsed = parseSrt(raw);
-        setCues(groupCuesIntoPhrases(parsed));
+    const done = () => {
+      if (handle !== null && !clearedRef.current) {
+        clearedRef.current = true;
         continueRender(handle);
+      }
+    };
+
+    const hit = getCachedSrtText(resolvedUrl);
+    if (hit !== null) {
+      setCues(groupCuesIntoPhrases(parseSrt(hit)));
+      done();
+      return;
+    }
+
+    let cancelled = false;
+    fetchSrtText(resolvedUrl)
+      .then((raw) => {
+        if (!cancelled) {
+          setCues(groupCuesIntoPhrases(parseSrt(raw)));
+        }
       })
       .catch(() => {
-        if (cancelled) return;
-        setCues([]);
-        continueRender(handle);
+        if (!cancelled) {
+          setCues([]);
+        }
+      })
+      .finally(() => {
+        done();
       });
 
     return () => {
       cancelled = true;
     };
-  }, [srtPath, handle]);
+  }, [resolvedUrl, handle]);
 
   if (!cues || cues.length === 0) {
     return null;

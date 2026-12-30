@@ -29,23 +29,49 @@ export const MasBudiPuppet: React.FC<MasBudiPuppetProps> = ({
   });
 
   // Subtle alive talking bounce & sway
-  const talkFreq = pose === 'happy' ? 11 : pose === 'explain' ? 10 : pose === 'shocked' ? 15 : 4;
-  const talkAmp = pose === 'explain' ? 7 : pose === 'happy' ? 11 : pose === 'shocked' ? 4 : 3.5;
+  const talkFreq =
+    pose === 'happy'
+      ? 11
+      : pose === 'explain'
+        ? 10
+        : pose === 'shocked'
+          ? 15
+          : pose === 'angry'
+            ? 13
+            : pose === 'annoyed'
+              ? 5
+              : 4;
+  const talkAmp =
+    pose === 'explain'
+      ? 7
+      : pose === 'happy'
+        ? 11
+        : pose === 'angry'
+          ? 6
+          : pose === 'shocked'
+            ? 4
+            : pose === 'annoyed'
+              ? 3
+              : 3.5;
   const bobY = Math.abs(Math.sin(t * talkFreq)) * -talkAmp;
 
   // Pose-specific micro accents
   const shockShakeX =
-    pose === 'shocked' && frame < 14
+    (pose === 'shocked' || pose === 'angry') && frame < 14
       ? Math.sin(frame * 2.8) * interpolate(frame, [0, 14], [14, 0], {extrapolateRight: 'clamp'})
       : 0;
   const swayDeg =
     pose === 'thinking'
       ? -2.2 + Math.sin(t * 2.6) * 1.1
-      : pose === 'happy'
-        ? Math.sin(t * 5.2) * 2.4
-        : pose === 'pointing'
-          ? 1.5 + Math.sin(t * 3) * 0.9
-          : Math.sin(t * 2.8) * 1.0;
+      : pose === 'annoyed'
+        ? -2.6 + Math.sin(t * 2.2) * 0.9
+        : pose === 'angry'
+          ? 1.4 + Math.sin(t * 4.5) * 1.1
+          : pose === 'happy'
+            ? Math.sin(t * 5.2) * 2.4
+            : pose === 'pointing'
+              ? 1.5 + Math.sin(t * 3) * 0.9
+              : Math.sin(t * 2.8) * 1.0;
 
   const scaleX = interpolate(pop, [0, 0.7, 1], [1.12, 0.96, 1]) * scale;
   const scaleY = interpolate(pop, [0, 0.7, 1], [0.84, 1.06, 1]) * scale;
