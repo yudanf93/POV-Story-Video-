@@ -1,5 +1,5 @@
 import React from 'react';
-import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {ShortBeat, ShortObjectIcon} from '../../types';
 import {LandmarkIcon} from './LandmarkIcons';
 import {ObjectIconRow} from './ObjectIcons';
@@ -731,15 +731,15 @@ const HeadlineBanner: React.FC<{text: string; sublabel?: string; bg?: string; co
           border: `6px solid ${OUTLINE}`,
           boxShadow: `0 10px 0 ${OUTLINE}`,
           borderRadius: 24,
-          padding: '14px 36px',
-          fontSize: 52,
+          padding: '16px 40px',
+          fontSize: 62,
           fontWeight: 900,
           letterSpacing: 1,
           textTransform: 'uppercase',
           textAlign: 'center',
           fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
           lineHeight: 1.08,
-          maxWidth: 920,
+          maxWidth: 980,
         }}
       >
         {text}
@@ -752,14 +752,372 @@ const HeadlineBanner: React.FC<{text: string; sublabel?: string; bg?: string; co
             border: `4px solid ${OUTLINE}`,
             boxShadow: `0 6px 0 ${OUTLINE}`,
             borderRadius: 999,
-            padding: '8px 26px',
-            fontSize: 30,
+            padding: '10px 30px',
+            fontSize: 34,
             fontWeight: 800,
             fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
             textAlign: 'center',
           }}
         >
           {sublabel}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const NewsClipCard: React.FC<{beat: ShortBeat; objectIcons: ShortObjectIcon[]}> = ({
+  beat,
+  objectIcons,
+}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const pop = spring({
+    frame: Math.max(0, frame - 2),
+    fps,
+    config: {damping: 12, stiffness: 210},
+  });
+  const liveOpacity = 0.55 + 0.45 * Math.sin(t * 7);
+
+  if (!beat.clipImage) return null;
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 12,
+        width: '100%',
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 1044,
+          backgroundColor: '#ffffff',
+          border: `8px solid ${OUTLINE}`,
+          boxShadow: `0 14px 0 ${OUTLINE}`,
+          borderRadius: 26,
+          overflow: 'hidden',
+          transform: `scale(${0.94 + pop * 0.06})`,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            backgroundColor: '#0f172a',
+            padding: '10px 22px',
+          }}
+        >
+          <div
+            style={{
+              width: 16,
+              height: 16,
+              borderRadius: '50%',
+              backgroundColor: '#ef4444',
+              opacity: liveOpacity,
+              flexShrink: 0,
+            }}
+          />
+          <div
+            style={{
+              color: '#fde047',
+              fontSize: 26,
+              fontWeight: 900,
+              letterSpacing: 1.1,
+              fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+            }}
+          >
+            {beat.clipTag ?? 'BUKTI BERITA RESMI'}
+          </div>
+        </div>
+        <div style={{padding: '8px 8px', backgroundColor: '#ffffff'}}>
+          <Img
+            src={staticFile(beat.clipImage)}
+            style={{
+              width: '100%',
+              height: 'auto',
+              maxHeight: beat.clipHighlight ? 450 : 510,
+              objectFit: 'contain',
+              display: 'block',
+              borderRadius: 8,
+            }}
+          />
+        </div>
+        {beat.clipHighlight ? (
+          <div
+            style={{
+              backgroundColor: '#fef08a',
+              borderTop: `4px solid ${OUTLINE}`,
+              padding: '10px 18px',
+              fontSize: 28,
+              fontWeight: 900,
+              lineHeight: 1.22,
+              color: '#0f172a',
+              textAlign: 'center',
+              fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+            }}
+          >
+            {beat.clipHighlight}
+          </div>
+        ) : null}
+      </div>
+      {objectIcons.length > 0 || beat.source ? (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 16,
+            flexWrap: 'nowrap',
+            width: '100%',
+          }}
+        >
+          {objectIcons.length > 0 ? <ObjectIconRow icons={objectIcons.slice(0, 1)} size="md" /> : null}
+          {beat.source ? (
+            <div
+              style={{
+                backgroundColor: 'rgba(15, 23, 42, 0.88)',
+                color: '#f8fafc',
+                border: '4px solid rgba(255, 255, 255, 0.45)',
+                borderRadius: 999,
+                padding: '10px 26px',
+                fontSize: 28,
+                fontWeight: 800,
+                letterSpacing: 0.3,
+                fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+                textAlign: 'center',
+                boxShadow: '0 6px 14px rgba(0, 0, 0, 0.38)',
+                maxWidth: 640,
+              }}
+            >
+              {beat.source}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const TIER_COLORS: Record<
+  NonNullable<ShortBeat['tierColor']>,
+  {bg: string; color: string}
+> = {
+  gold: {bg: '#facc15', color: '#0f172a'},
+  emerald: {bg: '#22c55e', color: '#052e16'},
+  sky: {bg: '#38bdf8', color: '#0f172a'},
+  orange: {bg: '#fb923c', color: '#0f172a'},
+  crimson: {bg: '#ef4444', color: '#ffffff'},
+};
+
+const ProductCompareCard: React.FC<{beat: ShortBeat; objectIcons: ShortObjectIcon[]}> = ({
+  beat,
+  objectIcons,
+}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const pop = spring({
+    frame: Math.max(0, frame - 2),
+    fps,
+    config: {damping: 12, stiffness: 210},
+  });
+
+  if (!beat.productImage && !beat.clipImage) return null;
+
+  const badgeStyle = TIER_COLORS[beat.tierColor ?? 'gold'];
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 12,
+        width: '100%',
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 1056,
+          backgroundColor: '#ffffff',
+          border: `8px solid ${OUTLINE}`,
+          boxShadow: `0 14px 0 ${OUTLINE}`,
+          borderRadius: 26,
+          overflow: 'hidden',
+          transform: `scale(${0.94 + pop * 0.06})`,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 14,
+            backgroundColor: '#0f172a',
+            padding: '12px 22px',
+          }}
+        >
+          <div style={{display: 'flex', alignItems: 'center', gap: 14, minWidth: 0}}>
+            {beat.tierBadge ? (
+              <div
+                style={{
+                  backgroundColor: badgeStyle.bg,
+                  color: badgeStyle.color,
+                  border: '3px solid #ffffff',
+                  borderRadius: 999,
+                  padding: '5px 20px',
+                  fontSize: 30,
+                  fontWeight: 900,
+                  letterSpacing: 0.9,
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+                }}
+              >
+                {beat.tierBadge}
+              </div>
+            ) : null}
+            <div
+              style={{
+                color: '#fde047',
+                fontSize: 28,
+                fontWeight: 900,
+                letterSpacing: 0.8,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+              }}
+            >
+              {beat.clipTag ?? 'PRODUK vs LABEL KOMPOSISI'}
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            gap: 10,
+            padding: 10,
+            backgroundColor: '#f1f5f9',
+          }}
+        >
+          {beat.productImage ? (
+            <div
+              style={{
+                width: '100%',
+                height: 255,
+                backgroundColor: '#ffffff',
+                border: `4px solid ${OUTLINE}`,
+                borderRadius: 16,
+                padding: 6,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                flexShrink: 0,
+              }}
+            >
+              <Img
+                src={staticFile(beat.productImage)}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block',
+                }}
+              />
+            </div>
+          ) : null}
+
+          {beat.clipImage ? (
+            <div
+              style={{
+                width: '100%',
+                height: 405,
+                backgroundColor: '#ffffff',
+                border: `4px solid ${OUTLINE}`,
+                borderRadius: 16,
+                padding: 6,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+              }}
+            >
+              <Img
+                src={staticFile(beat.clipImage)}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block',
+                }}
+              />
+            </div>
+          ) : null}
+        </div>
+
+        {beat.clipHighlight ? (
+          <div
+            style={{
+              backgroundColor: '#fef08a',
+              borderTop: `4px solid ${OUTLINE}`,
+              padding: '12px 18px',
+              fontSize: 31,
+              fontWeight: 900,
+              lineHeight: 1.22,
+              color: '#0f172a',
+              textAlign: 'center',
+              fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+            }}
+          >
+            {beat.clipHighlight}
+          </div>
+        ) : null}
+      </div>
+
+      {objectIcons.length > 0 || beat.source ? (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 18,
+            flexWrap: 'nowrap',
+            width: '100%',
+          }}
+        >
+          {objectIcons.length > 0 ? <ObjectIconRow icons={objectIcons.slice(0, 1)} size="md" /> : null}
+          {beat.source ? (
+            <div
+              style={{
+                backgroundColor: 'rgba(15, 23, 42, 0.88)',
+                color: '#f8fafc',
+                border: '5px solid rgba(255, 255, 255, 0.55)',
+                borderRadius: 999,
+                padding: '14px 28px',
+                fontSize: 33,
+                fontWeight: 800,
+                lineHeight: 1.2,
+                letterSpacing: 0.3,
+                fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+                textAlign: 'center',
+                boxShadow: '0 6px 14px rgba(0, 0, 0, 0.38)',
+                maxWidth: 660,
+              }}
+            >
+              {beat.source}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -802,7 +1160,7 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
     'culinary-feast',
   ]);
   const effectiveObjectIcons: ShortObjectIcon[] =
-    beat.landmark || beat.transportIcons?.length
+    beat.landmark || beat.transportIcons?.length || beat.galleryImages?.length
       ? []
       : beat.objectIcons !== undefined
         ? beat.objectIcons
@@ -833,10 +1191,10 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
     <div
       style={{
         position: 'absolute',
-        top: 168,
-        left: 54,
-        right: 54,
-        height: 740,
+        top: prop === 'product-compare' ? 124 : 150,
+        left: prop === 'product-compare' ? 12 : prop === 'news-clip' ? 16 : 26,
+        right: prop === 'product-compare' ? 12 : prop === 'news-clip' ? 16 : 26,
+        height: prop === 'product-compare' ? 1240 : prop === 'news-clip' ? 1060 : 960,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -860,7 +1218,9 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent:
+            prop === 'news-clip' || prop === 'product-compare' ? 'flex-start' : 'center',
+          paddingTop: prop === 'product-compare' ? 12 : prop === 'news-clip' ? 20 : 0,
           transform: `scale(${enter}) translateY(${floatY}px)`,
         }}
       >
@@ -1122,6 +1482,16 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
         {/* CULINARY FEAST (Dedicated animated culinary hero card) */}
         {prop === 'culinary-feast' && <CulinaryFeastCard beat={beat} />}
 
+        {/* NEWS CLIP (Pasted official news screenshot card) */}
+        {prop === 'news-clip' && (
+          <NewsClipCard beat={beat} objectIcons={effectiveObjectIcons} />
+        )}
+
+        {/* PRODUCT COMPARE (Side-by-side real product & back-label composition card) */}
+        {prop === 'product-compare' && (
+          <ProductCompareCard beat={beat} objectIcons={effectiveObjectIcons} />
+        )}
+
         {/* Standalone object icons when prop is 'none' */}
         {prop === 'none' && effectiveObjectIcons.length > 0 && (
           <ObjectIconRow
@@ -1201,46 +1571,46 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
           </div>
         )}
 
-        {/* VS COMPARISON CARD */}
+        {/* VS COMPARISON CARD (Vertical-first: Atas - VS - Bawah) */}
         {prop === 'vs-card' && (
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 20,
+              gap: 18,
               width: '100%',
             }}
           >
             <div
               style={{
                 display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: 'center',
-                gap: 24,
                 width: '100%',
+                maxWidth: 920,
               }}
             >
               <div
                 style={{
-                  flex: 1,
-                  maxWidth: 390,
+                  width: '100%',
                   backgroundColor: '#fef3c7',
                   border: `8px solid ${OUTLINE}`,
                   boxShadow: `0 12px 0 ${OUTLINE}`,
                   borderRadius: 28,
-                  padding: '28px 22px',
+                  padding: '22px 32px',
                   textAlign: 'center',
+                  boxSizing: 'border-box',
                 }}
               >
-                <div style={{fontSize: 28, fontWeight: 900, color: '#b45309', fontFamily: 'system-ui, sans-serif'}}>
+                <div style={{fontSize: 34, fontWeight: 900, color: '#b45309', fontFamily: 'system-ui, sans-serif'}}>
                   {beat.leftLabel ?? 'TERDEKAT'}
                 </div>
-                <div style={{fontSize: (beat.leftValue ?? '').length > 7 ? 42 : 56, fontWeight: 900, color: '#0f172a', marginTop: 8, fontFamily: 'system-ui, sans-serif'}}>
+                <div style={{fontSize: (beat.leftValue ?? '').length > 12 ? 56 : 68, fontWeight: 900, color: '#0f172a', marginTop: 6, fontFamily: 'system-ui, sans-serif'}}>
                   {beat.leftValue ?? '147,1 JT'}
                 </div>
                 {beat.leftUnit ? (
-                  <div style={{fontSize: 24, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
+                  <div style={{fontSize: 28, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
                     {beat.leftUnit}
                   </div>
                 ) : null}
@@ -1248,11 +1618,13 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
 
               <div
                 style={{
+                  margin: '-18px 0',
+                  zIndex: 2,
                   backgroundColor: '#ef4444',
                   color: '#ffffff',
                   border: `7px solid ${OUTLINE}`,
-                  width: 88,
-                  height: 88,
+                  width: 82,
+                  height: 82,
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
@@ -1268,24 +1640,24 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
 
               <div
                 style={{
-                  flex: 1,
-                  maxWidth: 390,
+                  width: '100%',
                   backgroundColor: '#dbeafe',
                   border: `8px solid ${OUTLINE}`,
                   boxShadow: `0 12px 0 ${OUTLINE}`,
                   borderRadius: 28,
-                  padding: '28px 22px',
+                  padding: '22px 32px',
                   textAlign: 'center',
+                  boxSizing: 'border-box',
                 }}
               >
-                <div style={{fontSize: 28, fontWeight: 900, color: '#1d4ed8', fontFamily: 'system-ui, sans-serif'}}>
+                <div style={{fontSize: 34, fontWeight: 900, color: '#1d4ed8', fontFamily: 'system-ui, sans-serif'}}>
                   {beat.rightLabel ?? 'TERJAUH'}
                 </div>
-                <div style={{fontSize: (beat.rightValue ?? '').length > 7 ? 42 : 56, fontWeight: 900, color: '#0f172a', marginTop: 8, fontFamily: 'system-ui, sans-serif'}}>
+                <div style={{fontSize: (beat.rightValue ?? '').length > 12 ? 56 : 68, fontWeight: 900, color: '#0f172a', marginTop: 6, fontFamily: 'system-ui, sans-serif'}}>
                   {beat.rightValue ?? '152,1 JT'}
                 </div>
                 {beat.rightUnit ? (
-                  <div style={{fontSize: 24, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
+                  <div style={{fontSize: 28, fontWeight: 800, color: '#475569', marginTop: 4, fontFamily: 'system-ui, sans-serif'}}>
                     {beat.rightUnit}
                   </div>
                 ) : null}
@@ -1393,9 +1765,9 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
 
         {/* WARNING BADGE */}
         {prop === 'warning-badge' && (
-          effectiveObjectIcons.length > 0 ? (
-            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22}}>
-              <svg width={210} height={200} viewBox="0 0 340 320" style={{flexShrink: 0}}>
+          effectiveObjectIcons.length >= 2 ? (
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18}}>
+              <svg width={210} height={198} viewBox="0 0 340 320" style={{flexShrink: 0}}>
                 <polygon
                   points="170,22 320,288 20,288"
                   fill="#facc15"
@@ -1407,6 +1779,21 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
                 <circle cx={170} cy={248} r={22} fill={OUTLINE} />
               </svg>
               <ObjectIconRow icons={effectiveObjectIcons} size="md" />
+            </div>
+          ) : effectiveObjectIcons.length === 1 ? (
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16}}>
+              <svg width={260} height={244} viewBox="0 0 340 320" style={{flexShrink: 0}}>
+                <polygon
+                  points="170,22 320,288 20,288"
+                  fill="#facc15"
+                  stroke={OUTLINE}
+                  strokeWidth={14}
+                  strokeLinejoin="round"
+                />
+                <rect x={152} y={108} width={36} height={106} rx={16} fill={OUTLINE} />
+                <circle cx={170} cy={248} r={22} fill={OUTLINE} />
+              </svg>
+              <ObjectIconRow icons={effectiveObjectIcons} size="lg" />
             </div>
           ) : (
             <svg width={340} height={320} viewBox="0 0 340 320">
@@ -1425,8 +1812,100 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
 
         {/* CHECK BADGE */}
         {prop === 'check-badge' && (
-          effectiveObjectIcons.length > 0 ? (
-            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22}}>
+          beat.galleryImages?.length ? (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 20,
+                width: '100%',
+              }}
+            >
+              <svg width={120} height={120} viewBox="0 0 320 320" style={{flexShrink: 0}}>
+                <circle
+                  cx={160}
+                  cy={160}
+                  r={136}
+                  fill="#22c55e"
+                  stroke={OUTLINE}
+                  strokeWidth={14}
+                />
+                <path
+                  d="M94 166 L140 212 L228 112"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth={28}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'stretch',
+                  justifyContent: 'center',
+                  gap: 16,
+                  width: '100%',
+                  maxWidth: 1020,
+                }}
+              >
+                {beat.galleryImages.map((item, idx) => {
+                  const cardPop = spring({
+                    frame: Math.max(0, frame - 4 - idx * 5),
+                    fps,
+                    config: {damping: 12, stiffness: 200},
+                  });
+                  return (
+                    <div
+                      key={`${item.src}-${idx}`}
+                      style={{
+                        flex: 1,
+                        height: 360,
+                        border: `7px solid ${OUTLINE}`,
+                        borderRadius: 24,
+                        boxShadow: `0 10px 0 ${OUTLINE}`,
+                        overflow: 'hidden',
+                        position: 'relative',
+                        backgroundColor: '#0f172a',
+                        transform: `scale(${0.86 + cardPop * 0.14})`,
+                      }}
+                    >
+                      <Img
+                        src={staticFile(item.src)}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                        }}
+                      />
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                          color: '#fef08a',
+                          fontSize: 28,
+                          fontWeight: 900,
+                          padding: '10px 12px',
+                          textAlign: 'center',
+                          letterSpacing: 0.6,
+                          fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+                        }}
+                      >
+                        {item.label}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : effectiveObjectIcons.length >= 2 ? (
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18}}>
               <svg width={200} height={200} viewBox="0 0 320 320" style={{flexShrink: 0}}>
                 <circle
                   cx={160}
@@ -1446,6 +1925,28 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
                 />
               </svg>
               <ObjectIconRow icons={effectiveObjectIcons} size="md" />
+            </div>
+          ) : effectiveObjectIcons.length === 1 ? (
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16}}>
+              <svg width={240} height={240} viewBox="0 0 320 320" style={{flexShrink: 0}}>
+                <circle
+                  cx={160}
+                  cy={160}
+                  r={136}
+                  fill="#22c55e"
+                  stroke={OUTLINE}
+                  strokeWidth={14}
+                />
+                <path
+                  d="M94 166 L140 212 L228 112"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth={28}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <ObjectIconRow icons={effectiveObjectIcons} size="lg" />
             </div>
           ) : (
             <svg width={320} height={320} viewBox="0 0 320 320">
@@ -1532,7 +2033,7 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
               borderRadius: 34,
               padding: beat.landmark ? '22px 36px 26px' : '30px 44px',
               width: '100%',
-              maxWidth: 890,
+              maxWidth: 940,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -1569,8 +2070,8 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
                     color: '#0f172a',
                     border: `5px solid ${OUTLINE}`,
                     borderRadius: 999,
-                    padding: '7px 24px',
-                    fontSize: 26,
+                    padding: '8px 26px',
+                    fontSize: 30,
                     fontWeight: 900,
                     letterSpacing: 1,
                     textTransform: 'uppercase',
@@ -1594,12 +2095,12 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
             {!beat.landmark && !beat.transportIcons?.length && effectiveObjectIcons.length ? (
               <ObjectIconRow
                 icons={effectiveObjectIcons}
-                size={effectiveObjectIcons.length === 1 ? 'lg' : 'md'}
+                size={effectiveObjectIcons.length === 1 ? 'md' : 'sm'}
               />
             ) : null}
             <div
               style={{
-                fontSize: (beat.leftValue ?? '').length > 16 ? 46 : 58,
+                fontSize: (beat.leftValue ?? '').length > 16 ? 54 : 66,
                 fontWeight: 900,
                 color: '#0f172a',
                 textAlign: 'center',
@@ -1618,8 +2119,8 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
                   color: '#1e3a8a',
                   border: `4px solid ${OUTLINE}`,
                   borderRadius: 18,
-                  padding: '8px 24px',
-                  fontSize: 28,
+                  padding: '10px 26px',
+                  fontSize: 36,
                   fontWeight: 800,
                   textAlign: 'center',
                   fontFamily: 'system-ui, sans-serif',
@@ -1688,22 +2189,22 @@ export const ShortPropStage: React.FC<ShortPropStageProps> = ({beat}) => {
           <MiniTrendPill trend={effectiveTrend} />
         ) : null}
 
-        {/* Verified official source label pill */}
-        {beat.source ? (
+        {/* Verified official source label pill (news-clip / product-compare render it inline) */}
+        {prop !== 'news-clip' && prop !== 'product-compare' && beat.source ? (
           <div
             style={{
-              marginTop: 10,
-              backgroundColor: 'rgba(15, 23, 42, 0.84)',
+              marginTop: 22,
+              backgroundColor: 'rgba(15, 23, 42, 0.88)',
               color: '#f8fafc',
-              border: '3px solid rgba(255, 255, 255, 0.35)',
+              border: '4px solid rgba(255, 255, 255, 0.45)',
               borderRadius: 999,
-              padding: '5px 18px',
-              fontSize: 20,
+              padding: '11px 30px',
+              fontSize: 32,
               fontWeight: 800,
               letterSpacing: 0.4,
               fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
               textAlign: 'center',
-              boxShadow: '0 4px 10px rgba(0, 0, 0, 0.32)',
+              boxShadow: '0 6px 14px rgba(0, 0, 0, 0.38)',
             }}
           >
             {beat.source}

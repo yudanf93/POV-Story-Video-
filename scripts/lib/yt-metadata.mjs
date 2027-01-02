@@ -250,6 +250,126 @@ function getEpisodePresets(code, fallbackTitle, images) {
     };
   }
 
+  if (code === 'S008') {
+    return {
+      title: 'Gempa M 6,4 Trenggalek Terasa ke Bali: Kenapa Tak Tsunami?',
+      badge: 'SHORTS SAINS · MAS BUDI',
+      thumbnailHeadline: 'KEDALAMAN 71 KM:\nAMAN!',
+      thumbnailSubtext: 'Gempa Menengah Intraslab · Data Resmi BMKG 31 Des 2026',
+      thumbnailAccent: 'sky',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #GempaTrenggalek #GempaHariIni #BMKG #InfoBMKG #GempaJatim #GempaBali #EdukasiGempa #Intraslab #TidakBerpotensiTsunami #FaktaSains #InfoMasBudi #YouTubeShorts',
+      tags: 'gempa trenggalek hari ini, gempa trenggalek 31 desember 2026, gempa m 6.4 trenggalek, gempa m 6.8 trenggalek, kenapa gempa trenggalek tidak tsunami, gempa intraslab 71 km, bmkg gempa trenggalek, gempa terasa di bali ntt, info bmkg, info mas budi, shorts indonesia',
+      caption:
+        'Gempa 31 Desember 2026 di laut tenggara Trenggalek (update BMKG M 6,4 / awal M 6,8) terasa sampai Bali & NTT, tapi tidak berpotensi tsunami! Kuncinya ada di kedalaman 71 km (gempa menengah intraslab). Di kotamu terasa kencang atau halus? #Shorts #GempaTrenggalek #BMKG #InfoMasBudi',
+    };
+  }
+
+  if (code === 'S009') {
+    return {
+      title: 'STNK Wajib Balik Nama 1 Januari 2027: Benar Gratis?',
+      badge: 'SHORTS KEBIJAKAN · MAS BUDI',
+      thumbnailHeadline: 'TANPA KTP LAMA,\nDITOLAK!',
+      thumbnailSubtext: 'Perpol 7/2021 · BBNKB II Rp0, Tapi PNBP Tetap Bayar',
+      thumbnailAccent: 'crimson',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #BalikNamaSTNK #STNK2027 #PajakKendaraan #Samsat #BBNKBGratis #MotorBekas #MobilBekas #AturanBaru2027 #Perpol7Tahun2021 #OtomotifIndonesia #InfoMasBudi #YouTubeShorts',
+      tags: 'stnk wajib balik nama 1 januari 2027, pajak stnk tanpa ktp pemilik lama, perpol 7 tahun 2021 pasal 61, bbnkb ii gratis uu hkpd, biaya balik nama motor bekas 2027, biaya pnbp stnk bpkb baru, syarat balik nama samsat, aturan baru 1 januari 2027, info mas budi, shorts indonesia',
+      caption:
+        'Mulai 1 Januari 2027 relaksasi pajak STNK tanpa KTP pemilik lama berakhir (Perpol 7/2021). BBNKB II memang sudah Rp0 (UU HKPD), tapi biaya PNBP STNK, BPKB, & pelat nomor tetap bayar! Kendaraanmu sudah atas nama sendiri? #Shorts #BalikNamaSTNK #Samsat #InfoMasBudi',
+    };
+  }
+
+  if (code === 'S010') {
+    return {
+      title: 'Harga BBM & Listrik PLN 1 Januari 2027: Naik atau Tetap?',
+      badge: 'SHORTS EKONOMI · MAS BUDI',
+      thumbnailHeadline: 'DOMPET AWAL TAHUN:\nAMAN!',
+      thumbnailSubtext: 'Pertalite Rp10 Rb · Pertamax Rp15.950 · Listrik Q1 Tetap',
+      thumbnailAccent: 'emerald',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #HargaBBM #BBM2027 #Pertamina #Pertalite #Pertamax #TarifListrik #PLN #Listrik2027 #EkonomiIndonesia #InfoTerbaru #InfoMasBudi #YouTubeShorts',
+      tags: 'harga bbm 1 januari 2027, harga bbm pertamina januari 2027, pertalite pertamax 2027, tarif listrik pln januari 2027, tarif listrik kuartal 1 2027, bbm naik atau tetap 2027, pln naik atau tidak 2027, mypertamina, info mas budi, shorts indonesia',
+      caption:
+        'Cek bukti resminya! Per 1 Januari 2027, Pertamina tidak mengubah harga BBM (Pertalite Rp10.000/L, Pertamax Rp15.950/L) dan tarif listrik PLN Kuartal I 2027 juga tetap! Di rumahmu bensin atau token listrik yang paling cepat habis? #Shorts #HargaBBM #PLN #InfoMasBudi',
+    };
+  }
+
+  if (code === 'S011') {
+    return {
+      title: 'Tanggal Merah Januari 2027: Trik 1 Cuti Jadi Libur 5 Hari!',
+      badge: 'SHORTS TIPS · MAS BUDI',
+      thumbnailHeadline: 'SKB 3 MENTERI:\nHARPITNAS!',
+      thumbnailSubtext: '1 Jan Tahun Baru · 5 Jan Isra Mikraj · 0 Cuti Bersama',
+      thumbnailAccent: 'gold',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #TanggalMerah2027 #Januari2027 #LiburNasional2027 #CutiBersama2027 #SKB3Menteri #LongWeekend #Harpitnas #IsraMikraj2027 #TipsCuti #InfoPekerja #InfoMasBudi #YouTubeShorts',
+      tags: 'tanggal merah januari 2027, cuti bersama januari 2027, skb 3 menteri 2027, skb 1205 tahun 2026, isra mikraj 5 januari 2027, strategi long weekend januari 2027, harpitnas januari 2027, libur nasional 2027, info mas budi, shorts indonesia',
+      caption:
+        'Berdasarkan SKB 3 Menteri 2027 (No. 1205, 3, & 2 Tahun 2026), Januari 2027 punya 2 tanggal merah (1 Jan Tahun Baru & 5 Jan Isra Mikraj) dan 0 cuti bersama. Ambil cuti 1 hari di Senin 4 Jan = libur panjang 5 hari! Tim cuti atau masuk kerja? #Shorts #TanggalMerah2027 #SKB3Menteri #InfoMasBudi',
+    };
+  }
+
+  if (code === 'S012') {
+    return {
+      title: 'Tier List 6 Sosis Populer: Daging 50% vs Air Urutan #1!',
+      badge: 'SHORTS EDUKASI · PART 1',
+      thumbnailHeadline: 'CEK LABEL\nBELAKANG!',
+      thumbnailSubtext: 'So Nice · Champ · Kimbo · Fiesta · Belfoods · Kanzler',
+      thumbnailAccent: 'gold',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #TierListSosis #SosisPopuler #Kanzler #KimboProbites #Belfoods #Fiesta #Champ #SoNice #CekLabel #UPF #InfoMasBudi #YouTubeShorts',
+      tags: 'tier list sosis populer indonesia, perbandingan komposisi sosis, kanzler beef cocktail, kimbo probites 46 persen, fiesta ready to go keju, belfoods sosis ayam 50 persen, sosis champ 30 persen, so nice 20 persen, cek label kemasan sosis, ultra processed food indonesia, info mas budi, shorts indonesia',
+      caption:
+        'Bedah asli foto label belakang 6 sosis populer! Ada yang daging ayam 50% di urutan pertama (Belfoods), ada yang ayam 49,39% + keju 7,84% (Fiesta), Kimbo Probites 46%+2%, Kanzler urutan #1 daging sapi, sampai Champ & So Nice yang urutan #1-nya air. Sosis favoritmu apa? Lanjut Part 2 ya! #Shorts #TierListSosis #CekLabel #InfoMasBudi',
+    };
+  }
+
+  if (code === 'S013') {
+    return {
+      title: 'Bahaya Makan Sosis UPF Tiap Hari: Cek Natrium 54% AKG!',
+      badge: 'SHORTS KESEHATAN · PART 2',
+      thumbnailHeadline: 'AWAS GARAM\nTERSEMBUNYI!',
+      thumbnailSubtext: 'Belfoods 870 mg · Kanzler 350 mg · Natrium Nitrit & MSG',
+      thumbnailAccent: 'crimson',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #BahayaUPF #UltraProcessedFood #BahayaSosis #NatriumTinggi #Hipertensi #CekLabelGizi #MakananOlahan #EdukasiKesehatan #GayaHidupSehat #TipsSehat #InfoMasBudi #YouTubeShorts',
+      tags: 'bahaya makan sosis tiap hari, bahaya ultra processed food indonesia, kandungan garam sosis belfoods 870 mg, kandungan natrium kanzler 350 mg, natrium nitrit pengawet sosis, bahaya natrium tinggi hipertensi, tips batasi upf harian, edukasi label gizi, info mas budi, shorts indonesia',
+      caption:
+        'Part 2: Bukan cuma persentase daging, cek juga natrium dan pengawet di balik kemasan sosis! Belfoods 100 g tembus 870 mg garam (54% AKG), Kanzler 50 g 350 mg garam (24% AKG) + lemak jenuh 24%, plus natrium nitrit, MSG, & pewarna sintetik di varian ekonomis. Dalam seminggu makan sosis berapa kali? #Shorts #BahayaUPF #CekLabelGizi #InfoMasBudi',
+    };
+  }
+
+  if (code === 'S014') {
+    return {
+      title: '10 Juta Turis ke Jogja: TPS Penuh, Sampah 400 Ton/Hari!',
+      badge: 'SHORTS LINGKUNGAN · PART 1',
+      thumbnailHeadline: 'MALIOBORO RAMAI,\nLIMBAH NUMPUK!',
+      thumbnailSubtext: 'IDN Times · DLH Kota Yogyakarta · Lanjut Part 2 PSEL',
+      thumbnailAccent: 'crimson',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #SampahJogja #TPSJogja #Malioboro #WisataJogja #LiburNataru #Yogyakarta #PilahSampah #WisatawanBijak #LingkunganHidup #InfoJogja #InfoMasBudi #YouTubeShorts',
+      tags: 'sampah jogja liburan tahun baru, 10 juta wisatawan yogyakarta nataru, malioboro ramai tahun baru, tps jogja penuh, volume sampah kota jogja 400 ton, dlh kota yogyakarta sampah nataru, wisatawan bijak pilah sampah, darurat sampah jogja, info mas budi, shorts indonesia',
+      caption:
+        'Liburan usai tapi sampahnya tinggal! Sekitar 10 juta pergerakan orang masuk & melintasi Jogja saat Nataru, Malioboro padat merayap, dan sampah harian Kota Jogja naik dari 300 menjadi 400 ton (+~10 ton malam Tahun Baru). Ayo jadi wisatawan bijak dalam memilah sampah! Lanjut Part 2 soal proyek PSEL Rp3 triliun. #Shorts #SampahJogja #Malioboro #InfoMasBudi',
+    };
+  }
+
+  if (code === 'S015') {
+    return {
+      title: 'Proyek PSEL Jogja Rp3 T: 1.000 Ton Sampah Jadi Listrik!',
+      badge: 'SHORTS ENERGI · PART 2',
+      thumbnailHeadline: 'SOLUSI MODERN\nPIYUNGAN 2028!',
+      thumbnailSubtext: 'BPK DIY · 18–20 MW Listrik PLN · enertaprima.com',
+      thumbnailAccent: 'emerald',
+      thumbnailImage: firstImg,
+      hashtags: '#Shorts #PSELJogja #SampahJadiListrik #TPAPiyungan #BPKDIY #Danantara #PLN #EnergiTerbarukan #Yogyakarta #SolusiSampah #KotaBersih #InfoMasBudi #YouTubeShorts',
+      tags: 'proyek psel yogyakarta rp3 triliun, pengolahan sampah menjadi energi listrik jogja, bpk diy psel piyungan, kapasitas 1000 ton sampah per hari, listrik 18 20 mw pln, moving grate incineration enertaprima, danantara psel diy, perpres 109 tahun 2025, solusi sampah kota besar indonesia, info mas budi, shorts indonesia',
+      caption:
+        'Part 2: Proyek PSEL Yogyakarta di lahan 5,7 ha sebelah TPA Piyungan bernilai Rp2,5–3 triliun! Mengolah 1.000 ton sampah/hari (Jogja, Sleman, Bantul) menjadi 18–20 MW listrik PLN (~15.000 rumah). Sumber diagram cara kerja: enertaprima.com. Kota mana lagi yang butuh PSEL seperti Jogja? #Shorts #PSELJogja #SampahJadiListrik #InfoMasBudi',
+    };
+  }
+
   return {
     title: fallbackTitle || `Episode ${code} · Mas Budi`,
     badge: `EPISODE #${code} · MAS BUDI`,

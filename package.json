@@ -22,7 +22,15 @@
     "render:s004": "remotion render src/index.ts Short004TarifUmp results/S004_2026-12-30_tarif-transportasi-ump-2027/output/tarif-transportasi-ump-2027_1080x1920_30fps.mp4",
     "render:s005": "remotion render src/index.ts Short005BtsPaylater results/S005_2026-12-30_konser-bts-paylater/output/konser-bts-paylater_1080x1920_30fps.mp4",
     "render:s006": "remotion render src/index.ts Short006ZeroOdol results/S006_2026-12-30_zero-odol-etle-sembako/output/zero-odol-etle-sembako_1080x1920_30fps.mp4",
-    "render:s007": "remotion render src/index.ts Short007DiskonAkhirTahun results/S007_2026-12-30_diskon-akhir-tahun/output/diskon-akhir-tahun_1080x1920_30fps.mp4"
+    "render:s007": "remotion render src/index.ts Short007DiskonAkhirTahun results/S007_2026-12-30_diskon-akhir-tahun/output/diskon-akhir-tahun_1080x1920_30fps.mp4",
+    "render:s008": "remotion render src/index.ts Short008GempaTrenggalek results/S008_2026-12-31_gempa-trenggalek-bmkg/output/gempa-trenggalek-bmkg_1080x1920_30fps.mp4",
+    "render:s009": "remotion render src/index.ts Short009StnkBalikNama results/S009_2026-12-31_stnk-wajib-balik-nama-2027/output/stnk-wajib-balik-nama-2027_1080x1920_30fps.mp4",
+    "render:s010": "remotion render src/index.ts Short010BbmListrik2027 results/S010_2027-01-01_harga-bbm-tarif-listrik-2027/output/harga-bbm-tarif-listrik-2027_1080x1920_30fps.mp4",
+    "render:s011": "remotion render src/index.ts Short011TanggalMerahJan2027 results/S011_2027-01-01_tanggal-merah-januari-2027/output/tanggal-merah-januari-2027_1080x1920_30fps.mp4",
+    "render:s012": "remotion render src/index.ts Short012TierListSosis results/S012_2027-01-01_tier-list-komposisi-sosis/output/tier-list-komposisi-sosis_1080x1920_30fps.mp4",
+    "render:s013": "remotion render src/index.ts Short013BahayaSosisUpf results/S013_2027-01-01_bahaya-sosis-upf-tiap-hari/output/bahaya-sosis-upf-tiap-hari_1080x1920_30fps.mp4",
+    "render:s014": "remotion render src/index.ts Short014SampahJogja results/S014_2027-01-01_liburan-usai-sampah-jogja/output/liburan-usai-sampah-jogja_1080x1920_30fps.mp4",
+    "render:s015": "remotion render src/index.ts Short015PselJogja results/S015_2027-01-01_psel-jogja-rp3-triliun/output/psel-jogja-rp3-triliun_1080x1920_30fps.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",

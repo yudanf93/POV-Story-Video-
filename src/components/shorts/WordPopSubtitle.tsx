@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
   continueRender,
   delayRender,
@@ -83,7 +83,7 @@ const WordPopDisplay: React.FC<WordPopDisplayProps> = ({
         position: 'absolute',
         left: 50,
         right: 50,
-        bottom: 390,
+        bottom: 295,
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
@@ -115,6 +115,7 @@ const WordPopDisplay: React.FC<WordPopDisplayProps> = ({
 
 interface WordPopSubtitleProps {
   srtPath?: string;
+  srtText?: string;
   fallbackText?: string;
   fallbackDurationSec?: number;
   highlightWords?: string[];
@@ -141,24 +142,27 @@ function expandSrtToWords(raw: string): CaptionWord[] {
 
 export const WordPopSubtitle: React.FC<WordPopSubtitleProps> = ({
   srtPath,
+  srtText,
   fallbackText,
   fallbackDurationSec = 3,
   highlightWords,
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const resolvedUrl = srtPath ? staticFile(srtPath) : null;
+  const resolvedUrl = srtText === undefined && srtPath ? staticFile(srtPath) : null;
   const cachedRaw = resolvedUrl ? getCachedSrtText(resolvedUrl) : null;
 
-  const [words, setWords] = useState<CaptionWord[] | null>(() => {
+  const preloadedWords = useMemo(
+    () => (srtText !== undefined ? expandSrtToWords(srtText) : null),
+    [srtText],
+  );
+
+  const [fetchedWords, setFetchedWords] = useState<CaptionWord[] | null>(() => {
+    if (preloadedWords !== null) return preloadedWords;
     if (!resolvedUrl) return [];
     if (cachedRaw !== null) return expandSrtToWords(cachedRaw);
     return null;
   });
-  const [handle] = useState<number | null>(() =>
-    resolvedUrl && cachedRaw === null ? delayRender('Loading Shorts SRT') : null,
-  );
-  const clearedRef = useRef(false);
 
   const extraSet = useMemo(
     () => new Set((highlightWords ?? []).map((w) => normalizeWord(w))),
@@ -166,45 +170,51 @@ export const WordPopSubtitle: React.FC<WordPopSubtitleProps> = ({
   );
 
   useEffect(() => {
-    const done = () => {
-      if (handle !== null && !clearedRef.current) {
-        clearedRef.current = true;
-        continueRender(handle);
-      }
-    };
-
-    if (!resolvedUrl) {
-      done();
+    if (preloadedWords !== null || !resolvedUrl) {
       return;
     }
 
     const hit = getCachedSrtText(resolvedUrl);
     if (hit !== null) {
-      setWords(expandSrtToWords(hit));
-      done();
+      setFetchedWords(expandSrtToWords(hit));
       return;
     }
 
     let cancelled = false;
+    let cleared = false;
+    const handle = delayRender('Loading Shorts SRT');
+    const done = () => {
+      if (!cleared) {
+        cleared = true;
+        continueRender(handle);
+      }
+    };
+    const safetyTimer = setTimeout(done, 10000);
+
     fetchSrtText(resolvedUrl)
       .then((raw) => {
         if (!cancelled) {
-          setWords(expandSrtToWords(raw));
+          setFetchedWords(expandSrtToWords(raw));
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setWords([]);
+          setFetchedWords([]);
         }
       })
       .finally(() => {
+        clearTimeout(safetyTimer);
         done();
       });
 
     return () => {
       cancelled = true;
+      clearTimeout(safetyTimer);
+      done();
     };
-  }, [resolvedUrl, handle]);
+  }, [preloadedWords, resolvedUrl]);
+
+  const words = preloadedWords ?? fetchedWords;
 
   const activeList = useMemo(() => {
     if (words && words.length > 0) return words;

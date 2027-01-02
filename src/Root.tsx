@@ -1,7 +1,8 @@
 import React from 'react';
-import {Composition} from 'remotion';
-import {ShortPuppetVideo} from './compositions/ShortPuppetVideo';
-import {StoryVideo} from './compositions/StoryVideo';
+import {Composition, staticFile, type CalculateMetadataFunction} from 'remotion';
+import {ShortPuppetVideo, type ShortPuppetVideoProps} from './compositions/ShortPuppetVideo';
+import {StoryVideo, type StoryVideoProps} from './compositions/StoryVideo';
+import {fetchSrtText} from './utils/srtLoader';
 import {episode002Upf} from './data/episode002Upf';
 import {episode003Jogja} from './data/episode003Jogja';
 import {sampleEpisode} from './data/sampleEpisode';
@@ -12,6 +13,14 @@ import {short004TarifUmp} from './data/short004TarifUmp';
 import {short005BtsPaylater} from './data/short005BtsPaylater';
 import {short006ZeroOdol} from './data/short006ZeroOdol';
 import {short007DiskonAkhirTahun} from './data/short007DiskonAkhirTahun';
+import {short008GempaTrenggalek} from './data/short008GempaTrenggalek';
+import {short009StnkBalikNama} from './data/short009StnkBalikNama';
+import {short010BbmListrik2027} from './data/short010BbmListrik2027';
+import {short011TanggalMerahJan2027} from './data/short011TanggalMerahJan2027';
+import {short012TierListSosis} from './data/short012TierListSosis';
+import {short013BahayaSosisUpf} from './data/short013BahayaSosisUpf';
+import {short014SampahJogja} from './data/short014SampahJogja';
+import {short015PselJogja} from './data/short015PselJogja';
 
 const totalDurationInFrames = sampleEpisode.scenes.reduce(
   (sum, scene) => sum + Math.round(scene.durationSec * sampleEpisode.fps),
@@ -63,6 +72,74 @@ const short007DurationInFrames = short007DiskonAkhirTahun.beats.reduce(
   0,
 );
 
+const short008DurationInFrames = short008GempaTrenggalek.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short008GempaTrenggalek.fps),
+  0,
+);
+
+const short009DurationInFrames = short009StnkBalikNama.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short009StnkBalikNama.fps),
+  0,
+);
+
+const short010DurationInFrames = short010BbmListrik2027.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short010BbmListrik2027.fps),
+  0,
+);
+
+const short011DurationInFrames = short011TanggalMerahJan2027.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short011TanggalMerahJan2027.fps),
+  0,
+);
+
+const short012DurationInFrames = short012TierListSosis.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short012TierListSosis.fps),
+  0,
+);
+
+const short013DurationInFrames = short013BahayaSosisUpf.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short013BahayaSosisUpf.fps),
+  0,
+);
+
+const short014DurationInFrames = short014SampahJogja.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short014SampahJogja.fps),
+  0,
+);
+
+const short015DurationInFrames = short015PselJogja.beats.reduce(
+  (sum, beat) => sum + Math.round(beat.durationSec * short015PselJogja.fps),
+  0,
+);
+
+const loadShortMetadata: CalculateMetadataFunction<ShortPuppetVideoProps> = async ({
+  props,
+}) => {
+  if (!props.episode.srt || props.episode.srtText !== undefined) {
+    return {props};
+  }
+  try {
+    const srtText = await fetchSrtText(staticFile(props.episode.srt));
+    return {props: {...props, episode: {...props.episode, srtText}}};
+  } catch {
+    return {props: {...props, episode: {...props.episode, srtText: ''}}};
+  }
+};
+
+const loadStoryMetadata: CalculateMetadataFunction<StoryVideoProps> = async ({
+  props,
+}) => {
+  if (!props.episode.srt || props.episode.srtText !== undefined) {
+    return {props};
+  }
+  try {
+    const srtText = await fetchSrtText(staticFile(props.episode.srt));
+    return {props: {...props, episode: {...props.episode, srtText}}};
+  } catch {
+    return {props: {...props, episode: {...props.episode, srtText: ''}}};
+  }
+};
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
@@ -73,6 +150,7 @@ export const RemotionRoot: React.FC = () => {
         fps={sampleEpisode.fps}
         width={sampleEpisode.width}
         height={sampleEpisode.height}
+        calculateMetadata={loadStoryMetadata}
         defaultProps={{
           episode: sampleEpisode,
         }}
@@ -84,6 +162,7 @@ export const RemotionRoot: React.FC = () => {
         fps={episode002Upf.fps}
         width={episode002Upf.width}
         height={episode002Upf.height}
+        calculateMetadata={loadStoryMetadata}
         defaultProps={{
           episode: episode002Upf,
         }}
@@ -95,6 +174,7 @@ export const RemotionRoot: React.FC = () => {
         fps={episode003Jogja.fps}
         width={episode003Jogja.width}
         height={episode003Jogja.height}
+        calculateMetadata={loadStoryMetadata}
         defaultProps={{
           episode: episode003Jogja,
         }}
@@ -106,6 +186,7 @@ export const RemotionRoot: React.FC = () => {
         fps={short001Perihelion.fps}
         width={short001Perihelion.width}
         height={short001Perihelion.height}
+        calculateMetadata={loadShortMetadata}
         defaultProps={{
           episode: short001Perihelion,
         }}
@@ -117,6 +198,7 @@ export const RemotionRoot: React.FC = () => {
         fps={short002Jogja.fps}
         width={short002Jogja.width}
         height={short002Jogja.height}
+        calculateMetadata={loadShortMetadata}
         defaultProps={{
           episode: short002Jogja,
         }}
@@ -128,6 +210,7 @@ export const RemotionRoot: React.FC = () => {
         fps={short003Jakarta.fps}
         width={short003Jakarta.width}
         height={short003Jakarta.height}
+        calculateMetadata={loadShortMetadata}
         defaultProps={{
           episode: short003Jakarta,
         }}
@@ -139,6 +222,7 @@ export const RemotionRoot: React.FC = () => {
         fps={short004TarifUmp.fps}
         width={short004TarifUmp.width}
         height={short004TarifUmp.height}
+        calculateMetadata={loadShortMetadata}
         defaultProps={{
           episode: short004TarifUmp,
         }}
@@ -150,6 +234,7 @@ export const RemotionRoot: React.FC = () => {
         fps={short005BtsPaylater.fps}
         width={short005BtsPaylater.width}
         height={short005BtsPaylater.height}
+        calculateMetadata={loadShortMetadata}
         defaultProps={{
           episode: short005BtsPaylater,
         }}
@@ -161,6 +246,7 @@ export const RemotionRoot: React.FC = () => {
         fps={short006ZeroOdol.fps}
         width={short006ZeroOdol.width}
         height={short006ZeroOdol.height}
+        calculateMetadata={loadShortMetadata}
         defaultProps={{
           episode: short006ZeroOdol,
         }}
@@ -172,8 +258,105 @@ export const RemotionRoot: React.FC = () => {
         fps={short007DiskonAkhirTahun.fps}
         width={short007DiskonAkhirTahun.width}
         height={short007DiskonAkhirTahun.height}
+        calculateMetadata={loadShortMetadata}
         defaultProps={{
           episode: short007DiskonAkhirTahun,
+        }}
+      />
+      <Composition
+        id="Short008GempaTrenggalek"
+        component={ShortPuppetVideo}
+        durationInFrames={short008DurationInFrames}
+        fps={short008GempaTrenggalek.fps}
+        width={short008GempaTrenggalek.width}
+        height={short008GempaTrenggalek.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short008GempaTrenggalek,
+        }}
+      />
+      <Composition
+        id="Short009StnkBalikNama"
+        component={ShortPuppetVideo}
+        durationInFrames={short009DurationInFrames}
+        fps={short009StnkBalikNama.fps}
+        width={short009StnkBalikNama.width}
+        height={short009StnkBalikNama.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short009StnkBalikNama,
+        }}
+      />
+      <Composition
+        id="Short010BbmListrik2027"
+        component={ShortPuppetVideo}
+        durationInFrames={short010DurationInFrames}
+        fps={short010BbmListrik2027.fps}
+        width={short010BbmListrik2027.width}
+        height={short010BbmListrik2027.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short010BbmListrik2027,
+        }}
+      />
+      <Composition
+        id="Short011TanggalMerahJan2027"
+        component={ShortPuppetVideo}
+        durationInFrames={short011DurationInFrames}
+        fps={short011TanggalMerahJan2027.fps}
+        width={short011TanggalMerahJan2027.width}
+        height={short011TanggalMerahJan2027.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short011TanggalMerahJan2027,
+        }}
+      />
+      <Composition
+        id="Short012TierListSosis"
+        component={ShortPuppetVideo}
+        durationInFrames={short012DurationInFrames}
+        fps={short012TierListSosis.fps}
+        width={short012TierListSosis.width}
+        height={short012TierListSosis.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short012TierListSosis,
+        }}
+      />
+      <Composition
+        id="Short013BahayaSosisUpf"
+        component={ShortPuppetVideo}
+        durationInFrames={short013DurationInFrames}
+        fps={short013BahayaSosisUpf.fps}
+        width={short013BahayaSosisUpf.width}
+        height={short013BahayaSosisUpf.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short013BahayaSosisUpf,
+        }}
+      />
+      <Composition
+        id="Short014SampahJogja"
+        component={ShortPuppetVideo}
+        durationInFrames={short014DurationInFrames}
+        fps={short014SampahJogja.fps}
+        width={short014SampahJogja.width}
+        height={short014SampahJogja.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short014SampahJogja,
+        }}
+      />
+      <Composition
+        id="Short015PselJogja"
+        component={ShortPuppetVideo}
+        durationInFrames={short015DurationInFrames}
+        fps={short015PselJogja.fps}
+        width={short015PselJogja.width}
+        height={short015PselJogja.height}
+        calculateMetadata={loadShortMetadata}
+        defaultProps={{
+          episode: short015PselJogja,
         }}
       />
     </>

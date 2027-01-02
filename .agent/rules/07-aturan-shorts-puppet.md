@@ -29,7 +29,8 @@ python scripts/chroma-cutout.py --batch "pose=raw.jpg" --out-dir public/characte
   - Atas `0–120px`: area status bar & pencarian.
   - Kanan `140px`: area tombol Like / Comment / Share / Remix.
   - Bawah `0–320px`: area nama channel, judul & audio bar.
-  - `WordPopSubtitle` diletakkan di **`bottom: 390px`** (1-kata-per-tampil ALL-CAPS tanpa kotak latar, **desimal/ribuan angka seperti `7,1` / `24,9` / `5.000` wajib tetap utuh**).
+  - `WordPopSubtitle` diletakkan di **`bottom: 295px`** (di area dada kaos hitam Mas Budi, tidak menutupi dagu/mulut — 1-kata-per-tampil ALL-CAPS tanpa kotak latar, **desimal/ribuan angka seperti `7,1` / `24,9` / `5.000` wajib tetap utuh**).
+  - `MasBudiPuppet` berukuran default **`760×760`** (`bottom: -16`), dengan skala otomatis **`0.88`** pada prop `news-clip` dan **`0.80`** pada prop `product-compare`.
 - Tutup dengan *punchline* / pertanyaan pilihan (*"Tim A atau Tim B?"*) + ajakan komentar & subscribe.
 - **Adaptasi dari Video Panjang (`00N` → `S00N`):** patuhi [08-profil-suara-mas-budi.md](./08-profil-suara-mas-budi.md) — tulis **kalimat pembuka baru yang berdiri sendiri**, buat teks layar 2 detik pertama **berbeda** dari ucapan lisan, dan tutup dengan *loop* / pertanyaan pilihan yang menyambung ke *hook*.
 
@@ -44,13 +45,20 @@ python scripts/chroma-cutout.py --batch "pose=raw.jpg" --out-dir public/characte
    - Setiap beat yang menyebut **Transjakarta / TJ**, **MRT**, atau **LRT** wajib menyertakan `transportIcons: ['tj' | 'mrt' | 'lrt']` (menggunakan `TransportIconRow` di `src/components/shorts/TransportIcons.tsx`).
    - Saat menyebut lebih dari satu moda (integrasi antarmoda), tampilkan berurutan dengan konektor panah integrasi (`TJ → MRT → LRT`).
 3. **Ikon / Animasi Barang, Benda & Kendaraan (`objectIcons` & Auto-Deteksi Kata Kunci):**
-   - Setiap beat yang menyebut **barang, benda, atau kendaraan** (truk, kereta, pesawat, kapal, mobil/tol, kamera ETLE, sembako, uang, paylater/kartu, tiket/konser, hotel/kos, belanja/mal, makanan/kuliner, diskon/promo, dll.) **wajib** menampilkan ikon 2D vektor beranimasi dari `src/components/shorts/ObjectIcons.tsx` (melalui `objectIcons` eksplisit atau auto-deteksi `detectObjectIcons` di `src/utils/shortVisualRules.ts`; set `objectIcons: []` hanya bila ingin mematikan pada beat tertentu).
+   - Setiap beat yang menyebut **barang, benda, atau kendaraan** (truk, kereta, pesawat, kapal, mobil/tol, kamera ETLE, sembako, uang, paylater/kartu, tiket/konser, hotel/kos, belanja/mal, makanan/kuliner, diskon/promo, gempa/seismograf, laut/gelombang, info HP/ponsel, kartu STNK/KTP, motor, BBM Pertamina PNG, listrik PLN PNG, kalender, sosis/UPF, sampah/TPS — **24 ikon** tersedia di `ObjectIcons.tsx`, termasuk logo resmi PNG di `public/logos/pertamina.png` & `public/logos/pln.png`) **wajib** menampilkan ikon 2D vektor beranimasi dari `src/components/shorts/ObjectIcons.tsx` (melalui `objectIcons` eksplisit atau auto-deteksi `detectObjectIcons` di `src/utils/shortVisualRules.ts`; set `objectIcons: []` hanya bila ingin mematikan pada beat tertentu).
+   - **Standar ukuran minimum terbaca di HP (`9:16`):** `ObjectIcons` minimal `sm 280×200` (`md 410×295`, `lg 620×430`) — jangan pernah membuat ikon baru di bawah `280px`.
    - **Wajib ekspansi:** jika naskah episode baru menyebut barang, benda, atau kendaraan utama yang belum tersedia di `ShortObjectIcon`, agent wajib menambahkan ikon 2D beranimasi baru ke `src/types.ts`, `src/components/shorts/ObjectIcons.tsx`, dan `src/utils/shortVisualRules.ts`.
-4. **Animasi Khusus Diskon & Kuliner:**
+4. **Aturan Layout Vertikal 9:16 (Atas–Bawah / Vertical-First):**
+   - **`warning-badge` & `check-badge`:** simbol (`!` / `✓`) wajib ditempatkan **di atas** ikon (stack vertikal rata tengah, `!` `260×244`/`210×198`, `✓` `240×240`/`200×200`), **bukan** sejajar kiri–kanan.
+   - **`vs-card`:** kartu perbandingan wajib **Atas – `VS` – Bawah** (full-width `maxWidth: 920`) agar angka & label terbaca besar di layar HP.
+   - **`product-compare`:** **foto brand/produk di atas** (`height: 255px`), **foto label komposisi full-width di bawah** (`height: 405px`), diikuti strip stabilo kuning dan baris sejajar `ikon (md) + Sumber:` di bawah kartu.
+   - **`news-clip`:** bukti kliping/label full-width di atas + baris sejajar `ikon (md) + Sumber:` di bawah kartu.
+   - **`galleryImages`:** galeri 2–3 foto asli berlabel boleh disusun sejajar horizontal sebagai katalog di bawah centang hijau `check-badge`.
+5. **Animasi Khusus Diskon & Kuliner:**
    - Kata kunci **`diskon` / `promo` / `potongan` / `sale` / `cashback`**: wajib tampilkan **animasi diskon** (`prop: 'discount-burst'` untuk beat utama promo/sale, atau ikon animasi `discount` dari `ObjectIcons.tsx` yang otomatis terdeteksi).
    - Kata kunci **`kuliner` / `makan` / `restoran` / `jajan` / menu F&B**: wajib tampilkan **animasi kuliner** (`prop: 'culinary-feast'` untuk beat utama promo makan/kuliner, atau ikon animasi `food` dari `ObjectIcons.tsx` yang otomatis terdeteksi).
-5. **Label Sumber Resmi (`source`) & BGM Sesuai Mood:**
-   - Setiap beat yang menampilkan data/statistik/kebijakan resmi **wajib** menyertakan `source: 'Sumber: ...'` (mis. `'Sumber: OJK'`, `'Sumber: Kemenhub, BPS & BI'`, `'Sumber: Kemenpar'`).
+6. **Label Sumber Resmi (`source`) & BGM Sesuai Mood:**
+   - Setiap beat yang menampilkan data/statistik/kebijakan resmi **wajib** menyertakan `source: 'Sumber: ...'` (mis. `'Sumber: OJK'`, `'Sumber: Kemenhub, BPS & BI'`, `'Sumber: BMKG'`) dengan ukuran minimum **`fontSize: 28px`** (`padding: '9px 26px'`) agar terbaca jelas di HP.
    - Pilih BGM sesuai mood topik (`public/audio/bgm/`):
      - `soft-ambient.wav` — fakta sains / edukasi santai.
      - `upbeat-promo.wav` — diskon, promo, kuliner, wisata, perayaan.
@@ -65,7 +73,7 @@ python scripts/chroma-cutout.py --batch "pose=raw.jpg" --out-dir public/characte
    - `output/<slug>-shorts_deskripsi.txt` (judul **≤65 karakter**, ringkasan fakta, 10–14 hashtag relevan maks. 15 sesuai batas *over-tagging* YouTube, *pinned comment*, *tags*, tanpa blok `⏱️ Timestamp:`)
 2. Buat folder audio kosong `public/episodes/SNNN_YYYY-MM-DD_slug/` agar siap diisi `voiceover.mp3`.
 3. Buat data awal `src/data/shortNNN*.ts` bertipe `ShortEpisodeData` (estimasi `durationSec` sementara, terapkan ikon `transportIcons`, `objectIcons`, animasi diskon/kuliner, grafik naik/turun, label `source`, serta BGM sesuai mood).
-4. Daftarkan `<Composition id="ShortNNN..." component={ShortPuppetVideo} width={1080} height={1920} fps={30} ... />` di `src/Root.tsx`.
+4. Daftarkan `<Composition id="ShortNNN..." component={ShortPuppetVideo} width={1080} height={1920} fps={30} calculateMetadata={loadShortMetadata} ... />` di `src/Root.tsx`.
 5. Tambahkan script `"render:sNNN"` di `package.json`, tambahkan preset `SNNN` di `scripts/lib/yt-metadata.mjs`, lalu generate `output/yt-metadata.json`.
 6. **Gerbang QC Wajib sebelum serahkan naskah:** jalankan `npm run typecheck`, `python scripts/hookscore.py --code SNNN` (wajib **≥75/100 `KUAT`** — bila `<75`, revisi `beat-01` & uji ulang sebelum Mas Budi rekam ElevenLabs), dan `python scripts/title-lint.py --code SNNN` (wajib **≥80/100 `SIAP UPLOAD`**, target `100/100`).
 7. **JANGAN** membuat voiceover otomatis (`generate-tts.py` / Edge TTS) dan **JANGAN** langsung menjalankan render MP4 — pengguna akan mengisi `voiceover.mp3` secara manual via ElevenLabs dan menjalankan render sendiri.
@@ -76,6 +84,6 @@ Begitu pengguna menaruh `public/episodes/SNNN_.../voiceover.mp3` dan bilang **`"
    ```powershell
    python scripts/sync-short-voiceover.py --code SNNN
    ```
-   *(Otomatis transkripsi Whisper offline → align KBBI → hapus `subtitles-raw.srt` → hitung ulang `durationSec` tiap beat → uncomment `voiceover`/`srt` di `src/data/shortNNN*.ts`.)*
+   *(Otomatis normalisasi loudness ElevenLabs ke `-14 LUFS` via `boost-voiceover.py` → transkripsi Whisper offline → align KBBI → hapus `subtitles-raw.srt` → hitung ulang `durationSec` tiap beat → uncomment `voiceover`/`srt` di `src/data/shortNNN*.ts`.)*
 2. Jalankan `python scripts/check-deadair.py --code SNNN` (opsional/audit baca-saja untuk cek jeda mati, filler, & kata berulang) dan `npm run typecheck`, lalu beri tahu pengguna bahwa Shorts siap dirender manual dengan `npm run render:sNNN`.
 3. Saat upload ke YouTube Studio, tautkan fitur **Related Video** ke video panjang yang relevan bila ada.

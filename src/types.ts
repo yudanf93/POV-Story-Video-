@@ -97,6 +97,8 @@ export interface EpisodeData {
   voiceover?: string;
   /** Path relatif di dalam public/ untuk file .srt hasil Edge TTS / Whisper */
   srt?: string;
+  /** Konten SRT yang sudah dipreload via calculateMetadata (mencegah delayRender leak) */
+  srtText?: string;
   /** Gaya animasi subtitle: 'highlight' (sorot kata aktif) atau 'classic' */
   captionStyle?: CaptionStyle;
   bgm?: string;
@@ -142,6 +144,8 @@ export type ShortPropType =
   | 'trend-chart'
   | 'discount-burst'
   | 'culinary-feast'
+  | 'news-clip'
+  | 'product-compare'
   | 'myth-bust'
   | 'fireworks-burst'
   | 'spot-card'
@@ -190,7 +194,18 @@ export type ShortObjectIcon =
   | 'hotel'
   | 'shopping'
   | 'food'
-  | 'discount';
+  | 'discount'
+  | 'seismic'
+  | 'wave'
+  | 'phone'
+  | 'stnk-card'
+  | 'motorcycle'
+  | 'fuel'
+  | 'electricity'
+  | 'calendar'
+  | 'sausage'
+  | 'trash'
+  | 'psel';
 export type ShortTrendDirection = 'up' | 'down' | 'none';
 export type ShortTrendColor = 'green' | 'red';
 
@@ -227,6 +242,20 @@ export interface ShortBeat {
   rightUnit?: string;
   /** Label sumber resmi kecil di bawah kartu (mis. "Sumber: OJK") */
   source?: string;
+  /** Path screenshot/kliping berita relatif di dalam public/ untuk prop 'news-clip' */
+  clipImage?: string;
+  /** Label header di atas kartu kliping berita (mis. "BUKTI BERITA · CNBC INDONESIA") */
+  clipTag?: string;
+  /** Kutipan inti berlatar stabilo kuning di bawah kliping berita */
+  clipHighlight?: string;
+  /** Path foto produk relatif di dalam public/ untuk prop 'product-compare' */
+  productImage?: string;
+  /** Badge tier (mis. "TIER S", "TIER A", "TIER B", "TIER C") */
+  tierBadge?: string;
+  /** Warna aksen badge tier */
+  tierColor?: 'gold' | 'emerald' | 'sky' | 'orange' | 'crimson';
+  /** Galeri 2–3 foto asli berlabel di dalam prop 'check-badge' (mis. sayur, buah, protein segar) */
+  galleryImages?: Array<{src: string; label: string}>;
   effect?: ShortEffectType;
   camera?: ShortCameraMove;
   sfx?: ShortSfxCue;
@@ -240,7 +269,10 @@ export interface ShortEpisodeData {
   width: number;
   height: number;
   voiceover?: string;
+  voiceoverVolume?: number;
   srt?: string;
+  /** Konten SRT yang sudah dipreload via calculateMetadata (mencegah delayRender leak) */
+  srtText?: string;
   bgm?: string;
   bgmVolume?: number;
   sfxVolume?: number;

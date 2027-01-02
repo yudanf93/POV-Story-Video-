@@ -88,6 +88,16 @@ const OBJECT_ICON_PATTERNS: Array<{icon: ShortObjectIcon; re: RegExp; lowPriorit
   {icon: 'shopping', re: /\b(belanja|mal|mall|baju|great sale|late night sale)\b/i},
   {icon: 'discount', re: /\b(diskon|potongan|promo|sale|cashback)\b/i},
   {icon: 'food', re: /\b(makan|kuliner|udon|ayam|restoran|warung|jajan|minum|marugame|richeese|wingstop)\b/i},
+  {icon: 'seismic', re: /\b(gempa|magnitudo|intraslab|lempeng|patahan|guncangan|mmi|seismograf)\b/i},
+  {icon: 'wave', re: /\b(tsunami|laut|gelombang|ombak|samudra)\b/i},
+  {icon: 'phone', re: /\b(hp|ponsel|aplikasi|broadcast|grup|info\s+bmkg)\b/i},
+  {icon: 'stnk-card', re: /\b(stnk|ktp|bpkb|samsat|balik\s+nama|bbnkb|pnbp|pelat\s+nomor|kuitansi)\b/i},
+  {icon: 'motorcycle', re: /\b(motor|sepeda\s+motor|kendaraan)\b/i},
+  {icon: 'fuel', re: /\b(bbm|pertalite|pertamax|solar|biosolar|dexlite|pertamina|bensin|spbu)\b/i},
+  {icon: 'electricity', re: /\b(listrik|pln|kwh|token|kilowatt|volt|daya)\b/i},
+  {icon: 'calendar', re: /\b(kalender|tanggal\s+merah|cuti|libur|long\s+weekend|harpitnas|kejepit|skb)\b/i},
+  {icon: 'sausage', re: /\b(sosis|kanzler|kimbo|fiesta|champ|belfoods|so\s+nice|upf|ultra[- ]?proses)\b/i},
+  {icon: 'trash', re: /\b(sampah|tps|tpa|depo|limbah|psel|piyungan|plastik|pilah)\b/i},
   {icon: 'money', re: /\b(uang|gaji|ump|tabungan|cuan|budget|dompet)\b/i, lowPriority: true},
 ];
 

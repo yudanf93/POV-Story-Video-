@@ -261,8 +261,12 @@ export const StoryVideo: React.FC<StoryVideoProps> = ({episode}) => {
       ))}
 
       {/* Track Subtitle Global (.srt) */}
-      {episode.srt ? (
-        <SrtSubtitleTrack srtPath={episode.srt} styleMode={episode.captionStyle} />
+      {episode.srt || episode.srtText !== undefined ? (
+        <SrtSubtitleTrack
+          srtPath={episode.srt ?? ''}
+          srtText={episode.srtText}
+          styleMode={episode.captionStyle}
+        />
       ) : null}
 
       {/* Progress Bar Halus di Tepi Bawah */}

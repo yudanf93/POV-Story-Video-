@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
   AbsoluteFill,
   continueRender,
@@ -162,6 +162,7 @@ export const SubtitleOverlay: React.FC<SubtitleOverlayProps> = ({
 
 interface SrtSubtitleTrackProps {
   srtPath: string;
+  srtText?: string;
   styleMode?: CaptionStyle;
   highlightColor?: string;
 }
@@ -172,57 +173,73 @@ interface SrtSubtitleTrackProps {
  */
 export const SrtSubtitleTrack: React.FC<SrtSubtitleTrackProps> = ({
   srtPath,
+  srtText,
   styleMode = 'highlight',
   highlightColor = '#f5b942',
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const resolvedUrl = staticFile(srtPath);
-  const cachedRaw = getCachedSrtText(resolvedUrl);
+  const resolvedUrl = srtText === undefined && srtPath ? staticFile(srtPath) : null;
+  const cachedRaw = resolvedUrl ? getCachedSrtText(resolvedUrl) : null;
 
-  const [cues, setCues] = useState<CaptionCue[] | null>(() =>
-    cachedRaw !== null ? groupCuesIntoPhrases(parseSrt(cachedRaw)) : null,
+  const preloadedCues = useMemo(
+    () => (srtText !== undefined ? groupCuesIntoPhrases(parseSrt(srtText)) : null),
+    [srtText],
   );
-  const [handle] = useState<number | null>(() =>
-    cachedRaw === null ? delayRender('Loading SRT captions') : null,
-  );
-  const clearedRef = useRef(false);
+
+  const [fetchedCues, setFetchedCues] = useState<CaptionCue[] | null>(() => {
+    if (preloadedCues !== null) return preloadedCues;
+    if (!resolvedUrl) return [];
+    if (cachedRaw !== null) return groupCuesIntoPhrases(parseSrt(cachedRaw));
+    return null;
+  });
 
   useEffect(() => {
-    const done = () => {
-      if (handle !== null && !clearedRef.current) {
-        clearedRef.current = true;
-        continueRender(handle);
-      }
-    };
+    if (preloadedCues !== null || !resolvedUrl) {
+      return;
+    }
 
     const hit = getCachedSrtText(resolvedUrl);
     if (hit !== null) {
-      setCues(groupCuesIntoPhrases(parseSrt(hit)));
-      done();
+      setFetchedCues(groupCuesIntoPhrases(parseSrt(hit)));
       return;
     }
 
     let cancelled = false;
+    let cleared = false;
+    const handle = delayRender('Loading SRT captions');
+    const done = () => {
+      if (!cleared) {
+        cleared = true;
+        continueRender(handle);
+      }
+    };
+    const safetyTimer = setTimeout(done, 10000);
+
     fetchSrtText(resolvedUrl)
       .then((raw) => {
         if (!cancelled) {
-          setCues(groupCuesIntoPhrases(parseSrt(raw)));
+          setFetchedCues(groupCuesIntoPhrases(parseSrt(raw)));
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setCues([]);
+          setFetchedCues([]);
         }
       })
       .finally(() => {
+        clearTimeout(safetyTimer);
         done();
       });
 
     return () => {
       cancelled = true;
+      clearTimeout(safetyTimer);
+      done();
     };
-  }, [resolvedUrl, handle]);
+  }, [preloadedCues, resolvedUrl]);
+
+  const cues = preloadedCues ?? fetchedCues;
 
   if (!cues || cues.length === 0) {
     return null;

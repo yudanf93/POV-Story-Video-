@@ -1,5 +1,5 @@
 import React from 'react';
-import {useCurrentFrame, useVideoConfig} from 'remotion';
+import {Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {ShortObjectIcon} from '../../types';
 
 export type ObjectIconSize = 'sm' | 'md' | 'lg';
@@ -20,14 +20,22 @@ const SIZE_MAP: Record<
   ObjectIconSize,
   {w: number; h: number; badgeFont: number; pad: string; border: number; radius: number}
 > = {
-  sm: {w: 122, h: 88, badgeFont: 13, pad: '2px 7px', border: 5, radius: 18},
-  md: {w: 174, h: 124, badgeFont: 18, pad: '3px 11px', border: 6, radius: 22},
-  lg: {w: 280, h: 192, badgeFont: 24, pad: '4px 16px', border: 7, radius: 26},
+  sm: {w: 280, h: 200, badgeFont: 22, pad: '4px 13px', border: 6, radius: 26},
+  md: {w: 410, h: 295, badgeFont: 28, pad: '5px 16px', border: 8, radius: 32},
+  lg: {w: 620, h: 430, badgeFont: 34, pad: '7px 20px', border: 9, radius: 38},
 };
 
 const OBJECT_META: Record<
   ShortObjectIcon,
-  {label: string; bg: string; badgeBg: string; badgeColor: string}
+  {
+    label: string;
+    bg: string;
+    badgeBg: string;
+    badgeColor: string;
+    imageSrc?: string;
+    imageFit?: 'contain' | 'cover';
+    hideBadge?: boolean;
+  }
 > = {
   truck: {
     label: 'TRUK',
@@ -113,6 +121,80 @@ const OBJECT_META: Record<
     badgeBg: '#fde047',
     badgeColor: '#0f172a',
   },
+  seismic: {
+    label: 'GEMPA',
+    bg: 'linear-gradient(180deg, #fef3c7 0%, #fca5a5 55%, #dc2626 100%)',
+    badgeBg: '#991b1b',
+    badgeColor: '#fde047',
+  },
+  wave: {
+    label: 'LAUT',
+    bg: 'linear-gradient(180deg, #e0f2fe 0%, #38bdf8 55%, #0369a1 100%)',
+    badgeBg: '#0c4a6e',
+    badgeColor: '#e0f2fe',
+  },
+  phone: {
+    label: 'INFO HP',
+    bg: 'linear-gradient(180deg, #ecfeff 0%, #a5f3fc 52%, #0f766e 100%)',
+    badgeBg: '#0f172a',
+    badgeColor: '#34d399',
+  },
+  'stnk-card': {
+    label: 'STNK · KTP',
+    bg: 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 52%, #0284c7 100%)',
+    badgeBg: '#0f172a',
+    badgeColor: '#fde047',
+  },
+  motorcycle: {
+    label: 'MOTOR',
+    bg: 'linear-gradient(180deg, #fef3c7 0%, #fdba74 58%, #f97316 100%)',
+    badgeBg: '#dc2626',
+    badgeColor: '#ffffff',
+  },
+  fuel: {
+    label: 'PERTAMINA',
+    bg: '#ffffff',
+    badgeBg: '#ed1c24',
+    badgeColor: '#ffffff',
+    imageSrc: 'logos/pertamina.png',
+    hideBadge: true,
+  },
+  electricity: {
+    label: 'PLN',
+    bg: '#ffffff',
+    badgeBg: '#0072bc',
+    badgeColor: '#fff200',
+    imageSrc: 'logos/pln.png',
+    hideBadge: true,
+  },
+  calendar: {
+    label: 'KALENDER',
+    bg: 'linear-gradient(180deg, #fee2e2 0%, #fecaca 45%, #fde68a 100%)',
+    badgeBg: '#b91c1c',
+    badgeColor: '#fef08a',
+  },
+  sausage: {
+    label: 'SOSIS',
+    bg: '#0f172a',
+    badgeBg: '#991b1b',
+    badgeColor: '#fef08a',
+    imageSrc: 'img/Sosis-Komposisi/sosis.jpeg',
+    imageFit: 'cover',
+  },
+  trash: {
+    label: 'SAMPAH',
+    bg: 'linear-gradient(180deg, #dcfce7 0%, #86efac 48%, #334155 100%)',
+    badgeBg: '#166534',
+    badgeColor: '#fef08a',
+  },
+  psel: {
+    label: 'PSEL',
+    bg: '#ffffff',
+    badgeBg: '#166534',
+    badgeColor: '#ffffff',
+    imageSrc: 'img/Sampah-Jogja/PSEL.png',
+    hideBadge: true,
+  },
 };
 
 export const ObjectIcon: React.FC<ObjectIconProps> = ({name, size = 'md'}) => {
@@ -133,7 +215,7 @@ export const ObjectIcon: React.FC<ObjectIconProps> = ({name, size = 'md'}) => {
         borderRadius: spec.radius,
         border: `${spec.border}px solid ${OUTLINE}`,
         background: meta.bg,
-        boxShadow: `0 6px 0 ${OUTLINE}`,
+        boxShadow: `0 10px 0 ${OUTLINE}`,
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',
@@ -141,6 +223,28 @@ export const ObjectIcon: React.FC<ObjectIconProps> = ({name, size = 'md'}) => {
         flexShrink: 0,
       }}
     >
+      {meta.imageSrc ? (
+        <Img
+          src={staticFile(meta.imageSrc)}
+          style={
+            meta.imageFit === 'cover'
+              ? {
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  transform: 'scale(1.04)',
+                }
+              : {
+                  width: '88%',
+                  height: '88%',
+                  objectFit: 'contain',
+                  display: 'block',
+                  transform: `translateY(${bob * 0.4}px)`,
+                }
+          }
+        />
+      ) : (
       <svg width="100%" height="100%" viewBox="0 0 180 128" style={{display: 'block'}}>
         {/* ===================== TRUK ODOL ===================== */}
         {name === 'truck' && (
@@ -484,8 +588,393 @@ export const ObjectIcon: React.FC<ObjectIconProps> = ({name, size = 'md'}) => {
             <circle cx={34} cy={98} r={6} fill="#fde047" opacity={pulse} stroke={OUTLINE} strokeWidth={2.5} />
           </g>
         )}
-      </svg>
 
+        {/* ===================== GEMPA / SEISMOGRAF ===================== */}
+        {name === 'seismic' && (
+          <g>
+            {/* Pulsing epicenter rings */}
+            <circle
+              cx={90}
+              cy={66}
+              r={18 + ((t * 28) % 34)}
+              fill="none"
+              stroke="#fef08a"
+              strokeWidth={4}
+              opacity={Math.max(0.15, 1 - ((t * 28) % 34) / 36)}
+            />
+            <circle
+              cx={90}
+              cy={66}
+              r={14 + (((t * 28) + 17) % 34)}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth={3.5}
+              opacity={Math.max(0.15, 1 - (((t * 28) + 17) % 34) / 36)}
+            />
+            {/* Seismograph strip */}
+            <rect x={22} y={42} width={136} height={50} rx={12} fill="#fffbeb" stroke={OUTLINE} strokeWidth={5} />
+            <path
+              d={`M30 67 L48 67 L56 ${67 - 16 * Math.abs(Math.sin(t * 7))} L66 ${67 + 19 * Math.abs(Math.cos(t * 8))} L76 ${67 - 21 * Math.abs(Math.sin(t * 9))} L88 ${67 + 18 * Math.abs(Math.sin(t * 7.5))} L98 ${67 - 15 * Math.abs(Math.cos(t * 6.5))} L108 ${67 + 10 * Math.abs(Math.sin(t * 8))} L118 67 L150 67`}
+              fill="none"
+              stroke="#dc2626"
+              strokeWidth={5.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx={90} cy={67} r={5} fill="#fde047" stroke={OUTLINE} strokeWidth={2.5} />
+          </g>
+        )}
+
+        {/* ===================== LAUT / GELOMBANG ===================== */}
+        {name === 'wave' && (
+          <g>
+            {/* Sun/safety dot */}
+            <circle cx={142} cy={30} r={12} fill="#fef08a" stroke={OUTLINE} strokeWidth={4} />
+            {/* Back wave */}
+            <path
+              d={`M12 ${66 + Math.sin(t * 3.5) * 4} Q48 ${46 + Math.cos(t * 3.5) * 5} 84 ${66 + Math.sin(t * 3.5) * 4} T168 ${64 + Math.cos(t * 3.5) * 4} L168 122 L12 122 Z`}
+              fill="#0284c7"
+              stroke={OUTLINE}
+              strokeWidth={4.5}
+              strokeLinejoin="round"
+            />
+            {/* Front wave */}
+            <path
+              d={`M12 ${82 + Math.cos(t * 4.2) * 4} Q54 ${62 + Math.sin(t * 4.2) * 6} 96 ${82 + Math.cos(t * 4.2) * 4} T168 ${80 + Math.sin(t * 4.2) * 4} L168 122 L12 122 Z`}
+              fill="#38bdf8"
+              stroke={OUTLINE}
+              strokeWidth={5}
+              strokeLinejoin="round"
+            />
+            {/* Foam highlights */}
+            <path
+              d={`M38 ${78 + Math.sin(t * 4.2) * 4} Q54 ${71 + Math.sin(t * 4.2) * 4} 70 ${78 + Math.sin(t * 4.2) * 4}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth={4.5}
+              strokeLinecap="round"
+            />
+            <path
+              d={`M106 ${80 + Math.cos(t * 4.2) * 4} Q122 ${73 + Math.cos(t * 4.2) * 4} 138 ${80 + Math.cos(t * 4.2) * 4}`}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth={4.5}
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {/* ===================== INFO HP / PONSEL ===================== */}
+        {name === 'phone' && (
+          <g transform={`translate(0 ${bob * 0.6})`}>
+            {/* Signal arcs */}
+            <path d="M126 30 Q140 38 140 52" fill="none" stroke="#ffffff" strokeWidth={4} strokeLinecap="round" opacity={pulse} />
+            <path d="M134 22 Q154 34 154 56" fill="none" stroke="#fde047" strokeWidth={3.5} strokeLinecap="round" opacity={pulse * 0.85} />
+            {/* Phone body */}
+            <rect x={60} y={20} width={60} height={92} rx={12} fill="#0f172a" stroke={OUTLINE} strokeWidth={5} />
+            {/* Screen */}
+            <rect x={68} y={32} width={44} height={64} rx={6} fill="#ecfdf5" stroke="#1e293b" strokeWidth={2.5} />
+            {/* Check badge inside screen */}
+            <circle cx={90} cy={58} r={14} fill="#10b981" stroke={OUTLINE} strokeWidth={3.5} />
+            <path d="M83 58 L88 63 L98 52" fill="none" stroke="#ffffff" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+            {/* Notification lines */}
+            <rect x={76} y={78} width={28} height={5} rx={2.5} fill="#0f766e" />
+            <rect x={80} y={86} width={20} height={4} rx={2} fill="#64748b" />
+            {/* Home indicator */}
+            <rect x={81} y={102} width={18} height={4} rx={2} fill="#94a3b8" />
+          </g>
+        )}
+
+        {/* ===================== KARTU STNK / KTP / BPKB ===================== */}
+        {name === 'stnk-card' && (
+          <g transform={`translate(0 ${bob * 0.45})`}>
+            {/* Back BPKB/KTP card */}
+            <rect
+              x={22}
+              y={34}
+              width={118}
+              height={74}
+              rx={10}
+              fill="#fde047"
+              stroke={OUTLINE}
+              strokeWidth={5}
+              transform="rotate(-7 81 71)"
+            />
+            {/* Front STNK card */}
+            <rect x={34} y={40} width={124} height={74} rx={10} fill="#ffffff" stroke={OUTLINE} strokeWidth={5} />
+            {/* Blue header stripe */}
+            <rect x={39} y={45} width={114} height={16} rx={5} fill="#0284c7" />
+            {/* Photo avatar box */}
+            <rect x={46} y={68} width={28} height={34} rx={5} fill="#bae6fd" stroke={OUTLINE} strokeWidth={3} />
+            <circle cx={60} cy={80} r={6} fill="#0f172a" />
+            <path d="M50 98 Q60 88 70 98" fill="#0f172a" />
+            {/* Data lines */}
+            <rect x={82} y={71} width={60} height={6} rx={3} fill="#0f172a" />
+            <rect x={82} y={82} width={48} height={5} rx={2.5} fill="#64748b" />
+            <rect x={82} y={92} width={38} height={5} rx={2.5} fill="#94a3b8" />
+            {/* Pulsing verification stamp */}
+            <g transform={`translate(142 96) scale(${0.92 + pulse * 0.12})`}>
+              <circle cx={0} cy={0} r={16} fill="#dc2626" stroke={OUTLINE} strokeWidth={4} />
+              <path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#ffffff" strokeWidth={4.5} strokeLinecap="round" />
+            </g>
+          </g>
+        )}
+
+        {/* ===================== MOTOR / SKUTER ===================== */}
+        {name === 'motorcycle' && (
+          <g transform={`translate(0 ${bob * 0.5})`}>
+            {/* Road line */}
+            <line x1={16} y1={108} x2={164} y2={108} stroke={OUTLINE} strokeWidth={5} strokeLinecap="round" strokeDasharray="14 10" strokeDashoffset={t * 60} />
+            {/* Headlight glow */}
+            <polygon points="130,54 168,42 168,72 130,64" fill="#fef08a" opacity={0.45 + pulse * 0.35} />
+            {/* Wheels */}
+            <g transform="translate(52 88)">
+              <circle cx={0} cy={0} r={18} fill="#1e293b" stroke={OUTLINE} strokeWidth={5} />
+              <circle cx={0} cy={0} r={7} fill="#cbd5e1" stroke={OUTLINE} strokeWidth={3} />
+              <line x1={0} y1={-12} x2={0} y2={12} stroke="#94a3b8" strokeWidth={2.5} transform={`rotate(${t * 240})`} />
+            </g>
+            <g transform="translate(128 88)">
+              <circle cx={0} cy={0} r={18} fill="#1e293b" stroke={OUTLINE} strokeWidth={5} />
+              <circle cx={0} cy={0} r={7} fill="#cbd5e1" stroke={OUTLINE} strokeWidth={3} />
+              <line x1={0} y1={-12} x2={0} y2={12} stroke="#94a3b8" strokeWidth={2.5} transform={`rotate(${t * 240})`} />
+            </g>
+            {/* Scooter body */}
+            <path
+              d="M42 74 L74 74 L84 82 L114 82 L122 54 L106 44 L106 36 L124 38 L134 58 L132 76 L112 88 L72 88 L46 84 Z"
+              fill="#dc2626"
+              stroke={OUTLINE}
+              strokeWidth={5}
+              strokeLinejoin="round"
+            />
+            {/* Seat */}
+            <rect x={44} y={62} width={44} height={13} rx={6} fill="#0f172a" stroke={OUTLINE} strokeWidth={4} />
+            {/* Headlight lens */}
+            <circle cx={129} cy={58} r={6} fill="#fef08a" stroke={OUTLINE} strokeWidth={3} />
+            {/* Handlebar */}
+            <line x1={104} y1={40} x2={118} y2={38} stroke={OUTLINE} strokeWidth={6} strokeLinecap="round" />
+            {/* Rear tail light */}
+            <rect x={38} y={68} width={8} height={8} rx={3} fill="#fde047" stroke={OUTLINE} strokeWidth={2.5} />
+          </g>
+        )}
+
+        {/* ===================== LOGO PERTAMINA (BBM) ===================== */}
+        {name === 'fuel' && (
+          <g transform={`translate(0 ${bob * 0.35})`}>
+            {/* Subtle glowing backdrop behind emblem */}
+            <ellipse cx={90} cy={62} rx={48} ry={34} fill="#f1f5f9" opacity={0.7 + pulse * 0.25} />
+            {/* Iconic 3-arrow Pertamina "P" mark */}
+            <g transform="translate(90 58) scale(0.95)">
+              {/* Blue lower-left arrow */}
+              <polygon
+                points="-36,24 -10,24 6,-2 -20,-2"
+                fill="#006cb7"
+                stroke="#ffffff"
+                strokeWidth={2}
+                strokeLinejoin="round"
+              />
+              {/* Green lower-right arrow */}
+              <polygon
+                points="-6,24 18,24 38,-6 14,-6"
+                fill="#8cc63f"
+                stroke="#ffffff"
+                strokeWidth={2}
+                strokeLinejoin="round"
+              />
+              {/* Red upper arrow */}
+              <polygon
+                points="-18,-8 12,-8 28,-32 -2,-32"
+                fill="#ed1c24"
+                stroke="#ffffff"
+                strokeWidth={2}
+                strokeLinejoin="round"
+              />
+            </g>
+            {/* Wordmark */}
+            <text
+              x={90}
+              y={109}
+              textAnchor="middle"
+              fontSize={22}
+              fontWeight={900}
+              letterSpacing={0.8}
+              fill="#0f172a"
+              fontFamily="system-ui, -apple-system, 'Arial Black', sans-serif"
+            >
+              PERTAMINA
+            </text>
+          </g>
+        )}
+
+        {/* ===================== LOGO PLN (LISTRIK) ===================== */}
+        {name === 'electricity' && (
+          <g transform={`translate(0 ${bob * 0.35})`}>
+            {/* Yellow rounded square emblem */}
+            <rect
+              x={44}
+              y={24}
+              width={66}
+              height={66}
+              rx={10}
+              fill="#fff200"
+              stroke={OUTLINE}
+              strokeWidth={4.5}
+            />
+            {/* 3 Cyan wave lines */}
+            <path d="M51 44 Q62 39 77 44 T103 44" fill="none" stroke="#00a2e8" strokeWidth={5} strokeLinecap="round" />
+            <path d="M51 57 Q62 52 77 57 T103 57" fill="none" stroke="#00a2e8" strokeWidth={5} strokeLinecap="round" />
+            <path d="M51 70 Q62 65 77 70 T103 70" fill="none" stroke="#00a2e8" strokeWidth={5} strokeLinecap="round" />
+            {/* Iconic red diagonal lightning bolt */}
+            <polygon
+              points="86,27 64,57 79,57 68,87 95,50 79,50"
+              fill="#ed1c24"
+              stroke="#ffffff"
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+            {/* Bold PLN wordmark */}
+            <text
+              x={140}
+              y={70}
+              textAnchor="middle"
+              fontSize={28}
+              fontWeight={900}
+              letterSpacing={1}
+              fill="#0072bc"
+              fontFamily="system-ui, -apple-system, 'Arial Black', sans-serif"
+            >
+              PLN
+            </text>
+            {/* Bottom caption strip */}
+            <text
+              x={90}
+              y={111}
+              textAnchor="middle"
+              fontSize={16}
+              fontWeight={800}
+              letterSpacing={0.6}
+              fill="#0369a1"
+              fontFamily="system-ui, -apple-system, sans-serif"
+            >
+              LISTRIK NEGARA
+            </text>
+            {/* Spark dots */}
+            <circle cx={154} cy={34} r={5} fill="#facc15" opacity={pulse} stroke={OUTLINE} strokeWidth={2} />
+          </g>
+        )}
+
+        {/* ===================== KALENDER / TANGGAL MERAH ===================== */}
+        {name === 'calendar' && (
+          <g transform={`translate(0 ${bob * 0.45})`}>
+            {/* Calendar card */}
+            <rect x={36} y={28} width={108} height={86} rx={12} fill="#ffffff" stroke={OUTLINE} strokeWidth={5.5} />
+            {/* Red top header */}
+            <path d="M36 40 A12 12 0 0 1 48 28 H132 A12 12 0 0 1 144 40 V52 H36 Z" fill="#dc2626" stroke={OUTLINE} strokeWidth={5.5} strokeLinejoin="round" />
+            {/* Binding rings */}
+            <rect x={58} y={18} width={10} height={22} rx={5} fill="#fde047" stroke={OUTLINE} strokeWidth={3.5} />
+            <rect x={112} y={18} width={10} height={22} rx={5} fill="#fde047" stroke={OUTLINE} strokeWidth={3.5} />
+            {/* Grid squares (normal days) */}
+            <rect x={48} y={62} width={18} height={16} rx={4} fill="#dc2626" opacity={0.7 + pulse * 0.3} />
+            <rect x={72} y={62} width={18} height={16} rx={4} fill="#cbd5e1" />
+            <rect x={96} y={62} width={18} height={16} rx={4} fill="#cbd5e1" />
+            <rect x={120} y={62} width={14} height={16} rx={4} fill="#facc15" opacity={0.75 + pulse * 0.25} />
+            <rect x={48} y={85} width={18} height={16} rx={4} fill="#dc2626" opacity={0.7 + pulse * 0.3} />
+            <rect x={72} y={85} width={18} height={16} rx={4} fill="#e2e8f0" />
+            <rect x={96} y={85} width={18} height={16} rx={4} fill="#e2e8f0" />
+            <rect x={120} y={85} width={14} height={16} rx={4} fill="#e2e8f0" />
+          </g>
+        )}
+
+        {/* ===================== SOSIS / UPF ===================== */}
+        {name === 'sausage' && (
+          <g>
+            {/* Heat/aroma steam wisps */}
+            {[62, 92, 122].map((sx, i) => (
+              <path
+                key={sx}
+                d={`M${sx} ${44 - ((t * 16 + i * 7) % 12)} Q${sx - 6} 34 ${sx} 24`}
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={4.5}
+                strokeLinecap="round"
+                opacity={0.78}
+              />
+            ))}
+            {/* Tilted comic sausage */}
+            <g transform={`translate(90 ${70 + bob * 0.65}) rotate(${-14 + Math.sin(t * 3.5) * 2.5})`}>
+              {/* Left & right pinched casing ends */}
+              <polygon points="-66,0 -78,-10 -78,10" fill="#b45309" stroke={OUTLINE} strokeWidth={4.5} strokeLinejoin="round" />
+              <polygon points="66,0 78,-10 78,10" fill="#b45309" stroke={OUTLINE} strokeWidth={4.5} strokeLinejoin="round" />
+              {/* Main sausage body */}
+              <rect x={-64} y={-24} width={128} height={48} rx={24} fill="#dc2626" stroke={OUTLINE} strokeWidth={5.5} />
+              {/* Gloss highlight */}
+              <rect x={-44} y={-16} width={88} height={10} rx={5} fill="#fca5a5" opacity={0.85} />
+              {/* Grill / score marks */}
+              {[-30, -10, 10, 30].map((gx) => (
+                <path
+                  key={gx}
+                  d={`M${gx - 5} -18 L${gx + 5} 18`}
+                  stroke="#7f1d1d"
+                  strokeWidth={4.5}
+                  strokeLinecap="round"
+                />
+              ))}
+              {/* Subtle belly shade */}
+              <rect x={-48} y={10} width={96} height={8} rx={4} fill="#991b1b" opacity={0.55} />
+            </g>
+            {/* Magnifying alert sparkle */}
+            <circle cx={148} cy={36} r={7} fill="#fef08a" opacity={pulse} stroke={OUTLINE} strokeWidth={2.5} />
+          </g>
+        )}
+
+        {/* ===================== SAMPAH / TPS / PSEL ===================== */}
+        {name === 'trash' && (
+          <g>
+            {/* Wavy odor / alert lines */}
+            {[72, 94, 116].map((sx, i) => (
+              <path
+                key={sx}
+                d={`M${sx} ${38 - ((t * 16 + i * 6) % 10)} Q${sx - 6} 27 ${sx} 17`}
+                fill="none"
+                stroke="#facc15"
+                strokeWidth={4.5}
+                strokeLinecap="round"
+                opacity={0.85}
+              />
+            ))}
+            {/* Overflowing plastic bags & bottle */}
+            <g transform={`translate(0 ${bob * 0.45})`}>
+              {/* Blue bottle */}
+              <rect x={60} y={36} width={18} height={28} rx={6} fill="#38bdf8" stroke={OUTLINE} strokeWidth={4} transform="rotate(-18 69 50)" />
+              {/* Black trash bag */}
+              <ellipse cx={106} cy={48} rx={22} ry={16} fill="#1e293b" stroke={OUTLINE} strokeWidth={4.5} />
+              {/* Crushed yellow wrapper */}
+              <polygon points="78,44 92,34 100,48 84,54" fill="#fde047" stroke={OUTLINE} strokeWidth={3.5} strokeLinejoin="round" />
+              {/* Tilted open lid */}
+              <g transform={`rotate(${-16 + Math.sin(t * 4) * 3} 52 54)`}>
+                <rect x={46} y={44} width={88} height={11} rx={5} fill="#16a34a" stroke={OUTLINE} strokeWidth={4.5} />
+                <rect x={80} y={36} width={20} height={10} rx={4} fill="#15803d" stroke={OUTLINE} strokeWidth={4} />
+              </g>
+              {/* Bin body */}
+              <polygon
+                points="54,54 126,54 118,112 62,112"
+                fill="#22c55e"
+                stroke={OUTLINE}
+                strokeWidth={5.5}
+                strokeLinejoin="round"
+              />
+              {/* Vertical bin ridges */}
+              <line x1={74} y1={66} x2={76} y2={100} stroke="#14532d" strokeWidth={5} strokeLinecap="round" />
+              <line x1={90} y1={66} x2={90} y2={100} stroke="#14532d" strokeWidth={5} strokeLinecap="round" />
+              <line x1={106} y1={66} x2={104} y2={100} stroke="#14532d" strokeWidth={5} strokeLinecap="round" />
+            </g>
+            {/* Warning spark dot */}
+            <circle cx={146} cy={42} r={8} fill="#ef4444" opacity={pulse} stroke={OUTLINE} strokeWidth={3} />
+          </g>
+        )}
+      </svg>
+      )}
+
+      {!meta.hideBadge && (
       <div
         style={{
           position: 'absolute',
@@ -505,6 +994,7 @@ export const ObjectIcon: React.FC<ObjectIconProps> = ({name, size = 'md'}) => {
       >
         {meta.label}
       </div>
+      )}
     </div>
   );
 };
@@ -525,7 +1015,7 @@ export const ObjectIconRow: React.FC<ObjectIconRowProps> = ({icons, size = 'md'}
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: size === 'sm' ? 12 : 16,
+        gap: size === 'sm' ? 16 : 22,
         flexWrap: 'nowrap',
       }}
     >

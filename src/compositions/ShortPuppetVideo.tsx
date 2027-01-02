@@ -67,7 +67,10 @@ const BeatStage: React.FC<{beat: ShortBeat; durationInFrames: number}> = ({
       <MasBudiPuppet
         pose={beat.pose}
         position={beat.characterPosition}
-        scale={beat.characterScale}
+        scale={
+          beat.characterScale ??
+          (beat.prop === 'product-compare' ? 0.8 : beat.prop === 'news-clip' ? 0.88 : 1)
+        }
       />
     </AbsoluteFill>
   );
@@ -114,7 +117,7 @@ export const ShortPuppetVideo: React.FC<ShortPuppetVideoProps> = ({episode}) => 
       {/* Voiceover */}
       {episode.voiceover ? (
         <Sequence name="Voiceover" from={0} durationInFrames={totalFrames}>
-          <Audio src={staticFile(episode.voiceover)} volume={1} />
+          <Audio src={staticFile(episode.voiceover)} volume={episode.voiceoverVolume ?? 1} />
         </Sequence>
       ) : null}
 
@@ -157,9 +160,10 @@ export const ShortPuppetVideo: React.FC<ShortPuppetVideoProps> = ({episode}) => 
       })}
 
       {/* Global Word-by-Word Pop Subtitle */}
-      {episode.srt ? (
+      {episode.srt || episode.srtText !== undefined ? (
         <WordPopSubtitle
           srtPath={episode.srt}
+          srtText={episode.srtText}
           highlightWords={episode.highlightWords}
         />
       ) : null}

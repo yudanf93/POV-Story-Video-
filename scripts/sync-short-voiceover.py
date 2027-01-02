@@ -168,6 +168,7 @@ def main() -> None:
     parser.add_argument("--online", action="store_true", help="Izinkan download model HuggingFace")
     parser.add_argument("--tail-sec", type=float, default=0.5, help="Buffer penutup setelah akhir audio (detik)")
     parser.add_argument("--skip-transcribe", action="store_true", help="Lewati Whisper & pakai subtitles.srt yang ada")
+    parser.add_argument("--no-boost", action="store_true", help="Lewati normalisasi loudness (-14 LUFS) voiceover.mp3")
     parser.add_argument("--dry-run", action="store_true", help="Hanya tampilkan hasil timing tanpa edit .ts")
     args = parser.parse_args()
 
@@ -185,6 +186,15 @@ def main() -> None:
         raise SystemExit(f"File naskah bersih tidak ditemukan: {script_clean}")
 
     if not args.skip_transcribe:
+        if not args.no_boost:
+            run_step(
+                [
+                    sys.executable,
+                    "scripts/boost-voiceover.py",
+                    "--code",
+                    code,
+                ]
+            )
         env = os.environ.copy()
         if not args.online:
             env["HF_HUB_OFFLINE"] = "1"
